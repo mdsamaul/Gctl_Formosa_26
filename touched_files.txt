@@ -1,0 +1,31 @@
+Files touched during the Job Bill Entry - Agency Commission task (2026-12-28)
+================================================================================
+
+Modified files (net changes kept):
+1. Libraries\GCTL.Service\BillService\BillService.cs
+   - GetJobDetailAsync: On new entry (no existing bill), populates AgComm and OnInvVal
+     from CustomerWiseCostingEntry (CustomerWiseApprovalRate) by CustomerId; defaults
+     both to 0 if no record exists. Returns calculated Agency Commission in Amount
+     rounded to nearest whole taka (MidpointRounding.AwayFromZero).
+   - GetBillDetailAsync: Returns calculated Agency Commission (rounded to nearest
+     whole taka) in Amount instead of BillAmount.
+   - PostAsync: Validates AgComm/OnInvVal >= 0, computes finalAgComm = max(minAgComm,
+     round(assessableVlue * onInvPct / 100, 0, AwayFromZero)) and billAmount =
+     chcTotal + expTotal + finalAgComm, and sends agComm = finalAgComm,
+     onInvVal = onInvPct, amount = billAmount to usp_JobBill_SaveAndPost.
+
+2. UIs\GCTL.UI.Core\Views\JobBillEntry\Index.cshtml
+   - Kept #agComm and #onInvVal editable (type="number" step="any" min="0").
+   - Made #amount readonly (type="number" step="0.01", bg-light-input, readonly).
+
+3. UIs\GCTL.UI.Core\wwwroot\js\pages\BillEntry\billEntry.js
+   - Added calculateAgencyCommission() using max(agComm, Math.round(invBdtTotal * onInvVal / 100)).
+   - Updated calculateTotalBillAmount() so it no longer overwrites #amount.
+   - Wired live recalculation and journal preview refresh on #agComm, #onInvVal,
+     #invoiceValue, #invBdtRate, and #invBdtTotal.
+   - Removed amount from billRequest() and defaulted agComm/onInvVal to 0.
+   - Called calculateAgencyCommission logic (with whole-taka rounding) in populateForm().
+
+Temporarily edited then reverted (no net change):
+- Libraries\GCTL.Data\Scripts\Procedures\usp_JobBill_SaveAndPost.sql
+  (Reverted to its exact original contents; no SQL deployment required.)

@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Operational Fund Requisition Adjust Approval";
+}
+<link rel="stylesheet" href="~/css/pages/ofr-approval.css" asp-append-version="true" />
+
+<div class="container-fluid p-0 ofr-screen" id="ofrScreen" data-controller="OFRAdjustApproval" data-mode="adjust">
+    @await Html.PartialAsync("_Toolbars", new ToobarModel
+    {
+        Title = "Operational Fund Requisition Adjust Approval",
+        SaveBtnId = "ofrSave",
+        ClearBtnId = "ofrClear",
+        DeleteBtnId = "ofrDelete",
+        PrintBtnId = "ofrExport",
+        SaveBtnTooltip = "Approve and post the journal voucher",
+        DeleteBtnTooltip = "Delete the approval and voucher of the selected OFR No.",
+        PdfBtnTooltip = "Operational Fund Final Report, PDF",
+        ExcelBtnTooltip = "Operational Fund Final Report, Excel",
+        ShowDelete = ViewBag.CanDelete as bool? ?? true,
+        ShowPrint = ViewBag.CanPrint as bool? ?? true
+    })
+
+    <section class="ofr-card" aria-label="Waiting for approval">
+        <partial name="_AdjustAppoveGrid" />
+    </section>
+
+    <section class="ofr-card" id="ofrJob" aria-label="Selected job">
+        <partial name="_AdjustApproveSetup" />
+    </section>
+
+    <section class="ofr-card" aria-label="Approved requisitions">
+        <partial name="_AdjustApproveBotomGrid" />
+    </section>
+
+    <partial name="_OfrVoucherModal" />
+    <partial name="_OfrConfirmModal" />
+    <partial name="_bottomNavigation" />
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/gridFit.js" asp-append-version="true"></script>
+    <script src="~/js/pages/OperationalFund/ofrApprovalScreen.js" asp-append-version="true"></script>
+}

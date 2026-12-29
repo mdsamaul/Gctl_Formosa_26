@@ -1,0 +1,627 @@
+@model GCTL.Core.ViewModels.CustomerJobPortal.PendingJobPageViewModel
+@{
+    ViewData["Title"] = "Customer Job Portal - Pending Jobs";
+    ViewData["ShowPageTitle"] = true;
+    Layout = "_Layout";
+}
+
+<style>
+    :root {
+        --cjp-primary: #0056b3;
+        --cjp-secondary: #003366;
+        --cjp-border: #e0e6ed;
+        --cjp-text: #334155;
+    }
+
+    .cjp-portal {
+        color: var(--cjp-text);
+        font-family: 'Segoe UI', Roboto, sans-serif;
+        padding: 4px 0 18px 0;
+    }
+
+    /* Top Company Contact Bar (Larger text matching Formosa portal header) */
+    .cjp-top-info-bar {
+        background: #060b14;
+        color: #f1f5f9;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .cjp-top-info-bar .info-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        align-items: center;
+    }
+
+    .cjp-top-info-bar i {
+        color: #0ea5e9;
+        margin-right: 6px;
+    }
+
+    /* Summary Cards */
+    .cjp-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    @@media (max-width: 1180px) {
+        .cjp-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 600px) {
+        .cjp-stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .cjp-stat-card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+        border: 1px solid #e3e9f2;
+        border-bottom: 3.5px solid var(--c);
+        padding: 13px 16px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        min-width: 0;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .cjp-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .cjp-stat-card.blue { --c: #0b57d0; }
+    .cjp-stat-card.orange { --c: #f08c00; }
+    .cjp-stat-card.purple { --c: #8e24aa; }
+    .cjp-stat-card.green { --c: #1b8a3c; }
+
+    .cjp-stat-card .kico {
+        width: 46px;
+        height: 46px;
+        border-radius: 11px;
+        background: var(--c);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .cjp-stat-card .kbody { min-width: 0; flex: 1; }
+    .cjp-stat-card .klabel { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #6a7a91; font-weight: 700; margin-bottom: 2px; }
+    .cjp-stat-card .kval { font-size: 21px; font-weight: 700; color: #1a2740; line-height: 1.2; }
+    .cjp-stat-card .ksub { font-size: 12px; color: #6a7a91; margin-top: 2px; }
+
+    /* One-Line Filter Bar (Matching JobStatusReport) */
+    .filter-section {
+        background: #ffffff;
+        padding: 9px 12px;
+        border-radius: 8px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        border: 1px solid var(--cjp-border);
+        flex-wrap: wrap;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .filter-label {
+        font-weight: 700;
+        color: var(--cjp-secondary);
+        font-size: 0.82rem;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: 1 1 110px;
+        min-width: 95px;
+    }
+
+    .filter-group.filter-date-group {
+        flex: 0 0 auto;
+        min-width: 0;
+    }
+
+    .filter-group.filter-date-group input {
+        width: 100px !important;
+        min-width: 100px !important;
+        padding: 4px 22px 4px 6px !important;
+        font-size: 0.79rem !important;
+        height: 31px !important;
+    }
+
+    .filter-group label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+        color: #475569;
+        margin: 0;
+    }
+
+    .filter-group .form-control,
+    .filter-group .form-select {
+        font-size: 0.79rem;
+        height: 31px;
+        padding: 3px 8px;
+        border-radius: 5px;
+        border: 1px solid var(--cjp-border);
+    }
+
+    .filter-group .custom-dd-wrapper {
+        width: 100% !important;
+    }
+
+    .filter-group .custom-dd-input {
+        min-height: 31px !important;
+        height: 31px !important;
+        padding: 2px 6px !important;
+        font-size: 0.79rem !important;
+        border-radius: 5px !important;
+    }
+
+    /* Project's Custom Grid Container */
+    .job-tables-card {
+        background: #ffffff;
+        border: 1px solid var(--cjp-border);
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 18px;
+    }
+
+    .job-table-outer {
+        width: 100%;
+        overflow-x: auto;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .custom-grid-table {
+        margin-bottom: 0;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .custom-grid-table thead th {
+        background: #0284c7 !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        text-align: center;
+        vertical-align: middle;
+        padding: 8px 10px;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        border-color: #0369a1 !important;
+    }
+
+    .custom-grid-table tbody td {
+        vertical-align: middle;
+        padding: 6px 10px;
+    }
+
+    .custom-grid-table tbody td.wrap-col {
+        white-space: normal;
+        min-width: 180px;
+        max-width: 280px;
+    }
+
+    .cjp-badge-pending {
+        background-color: #fff3cd;
+        color: #9a5b00;
+        border: 1px solid #ffe08a;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.74rem;
+        display: inline-block;
+    }
+
+    .cjp-badge-transit {
+        background-color: #f3e8ff;
+        color: #7e22ce;
+        border: 1px solid #e9d5ff;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.74rem;
+        display: inline-block;
+    }
+
+    .cjp-badge-delivered {
+        background-color: #dcfce7;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.74rem;
+        display: inline-block;
+    }
+
+    .cjp-loading-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.78);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+
+    .cjp-pagination-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
+        border-top: 1px solid var(--cjp-border);
+        background: #f8fafc;
+    }
+
+    /* Formosa Dark Footer (Larger text matching portal screenshot) */
+    .cjp-footer {
+        background: #04070d;
+        color: #e2e8f0;
+        border-radius: 10px;
+        padding: 26px 28px 16px 28px;
+        font-size: 0.9rem;
+    }
+
+    .cjp-footer-logo-box {
+        background: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 16px;
+        border-radius: 4px;
+        margin-bottom: 12px;
+    }
+
+    .cjp-footer h6 {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.96rem;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+    }
+
+    .cjp-footer ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .cjp-footer ul li {
+        margin-bottom: 6px;
+        font-size: 0.88rem;
+        color: #cbd5e1;
+    }
+
+    .cjp-footer .office-item {
+        margin-bottom: 10px;
+        line-height: 1.55;
+        font-size: 0.9rem;
+    }
+
+    .cjp-footer .office-item i {
+        color: #0ea5e9;
+        margin-right: 7px;
+    }
+
+    .cjp-footer-bottom {
+        border-top: 1px solid #1e293b;
+        margin-top: 18px;
+        padding-top: 12px;
+        font-size: 0.85rem;
+        color: #cbd5e1;
+    }
+</style>
+
+<div class="cjp-portal">
+    <!-- Top Formosa Contact Bar -->
+    <div class="cjp-top-info-bar">
+        <div class="info-items">
+            <span><i class="fas fa-map-marker-alt"></i>Assign Foara (Level-1), House No:04, Road No:06, Sector:01, Uttara, Dhaka - 1230.</span>
+            <span><i class="fas fa-phone-alt"></i>Tel: +8801709995655, +8801713146091.</span>
+            <span><i class="fas fa-envelope"></i>Email: info@formosalogisticsltd.com</span>
+        </div>
+        <span class="badge bg-info text-dark fw-semibold px-3 py-2" style="font-size: 0.84rem;">
+            @(string.IsNullOrWhiteSpace(Model.LoggedInCustomerName) ? "Formosa Logistics Limited" : Model.LoggedInCustomerName)
+        </span>
+    </div>
+
+    <!-- Dashboard Summary Cards -->
+    <div class="cjp-stats-grid">
+        <div class="cjp-stat-card blue">
+            <div class="kico"><i class="fas fa-briefcase fa-lg"></i></div>
+            <div class="kbody">
+                <div class="klabel">Total Jobs</div>
+                <div class="kval" id="statTotalJobs">@Model.Summary.TotalJobs.ToString("N0")</div>
+                <div class="ksub" id="statTotalJobsSub">All recorded shipments</div>
+            </div>
+        </div>
+        <div class="cjp-stat-card orange">
+            <div class="kico"><i class="fas fa-clock fa-lg"></i></div>
+            <div class="kbody">
+                <div class="klabel">Pending</div>
+                <div class="kval" id="statPendingJobs">@Model.Summary.PendingJobs.ToString("N0")</div>
+                <div class="ksub" id="statPendingJobsSub">@Model.Summary.PendingPercentage.ToString("0.0")% of total</div>
+            </div>
+        </div>
+        <div class="cjp-stat-card purple">
+            <div class="kico"><i class="fas fa-shipping-fast fa-lg"></i></div>
+            <div class="kbody">
+                <div class="klabel">In Transit</div>
+                <div class="kval" id="statTransitJobs">@Model.Summary.InTransitJobs.ToString("N0")</div>
+                <div class="ksub" id="statTransitJobsSub">@Model.Summary.InTransitPercentage.ToString("0.0")% of total</div>
+            </div>
+        </div>
+        <div class="cjp-stat-card green">
+            <div class="kico"><i class="fas fa-check-circle fa-lg"></i></div>
+            <div class="kbody">
+                <div class="klabel">Delivered</div>
+                <div class="kval" id="statDeliveredJobs">@Model.Summary.DeliveredJobs.ToString("N0")</div>
+                <div class="ksub" id="statDeliveredJobsSub">@Model.Summary.DeliveredPercentage.ToString("0.0")% of total</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar (Auto-loads on dropdown/date change; no Apply Filter button; single Export dropdown) -->
+    <div class="filter-section">
+        <span class="filter-label"><i class="fas fa-filter"></i> Filter By:</span>
+
+        <div class="filter-group filter-date-group">
+            <label for="filterFromDate">From</label>
+            <input type="text" id="filterFromDate" class="form-control form-control-sm custom-datepicker auto-filter" value="@Model.Filter.FromDate" placeholder="Select From Date" autocomplete="off" />
+        </div>
+
+        <div class="filter-group filter-date-group">
+            <label for="filterToDate">To</label>
+            <input type="text" id="filterToDate" class="form-control form-control-sm custom-datepicker auto-filter" value="@Model.Filter.ToDate" placeholder="Select To Date" autocomplete="off" />
+        </div>
+
+        <div class="filter-group" style="flex: 0.95 1 115px;">
+            <select id="filterQuickRange" class="form-select form-select-sm custom-select-single" data-placeholder="Quick range" title="Quick Date Range">
+                <option value="3m" selected>Last 3 Months</option>
+                <option value="">All Dates</option>
+                <option value="today">Today</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="this_month">This Month</option>
+                <option value="last_month">Last Month</option>
+                <option value="6m">Last 6 Months</option>
+                <option value="1y">Last 1 Year</option>
+                <option value="custom">Custom</option>
+            </select>
+        </div>
+
+        <div class="filter-group" style="flex: 1.15 1 135px;">
+            <select id="filterShipmentTypeId" class="form-select form-select-sm custom-select-single auto-filter" data-placeholder="Select Shipment Type">
+                <option value="">Select Shipment Type</option>
+                @foreach (var st in Model.ShipmentTypes)
+                {
+                    var isDefaultAirImport = string.Equals(st.Code, "0001", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals((st.Name ?? "").Trim(), "Air Import", StringComparison.OrdinalIgnoreCase);
+                    if (isDefaultAirImport)
+                    {
+                        <option value="@st.Code" selected>@st.Name</option>
+                    }
+                    else
+                    {
+                        <option value="@st.Code">@st.Name</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="filter-group" style="flex: 1.05 1 120px;">
+            <select id="filterPortTypeId" class="form-select form-select-sm custom-select-single auto-filter" data-placeholder="Select PortType">
+                <option value="">Select PortType</option>
+                @foreach (var pt in Model.PortTypes)
+                {
+                    <option value="@pt.Code">@pt.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="filter-group" style="flex: 0.95 1 110px;">
+            <select id="filterShipmentStatus" class="form-select form-select-sm custom-select-single auto-filter" data-placeholder="Select JobStatus">
+                <option value="">Select JobStatus</option>
+                <option value="Pending" selected>Pending</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Delivered">Delivered</option>
+            </select>
+        </div>
+
+        <div class="filter-group" style="flex: 1 1 125px;">
+            <select id="filterExportFormat" class="form-select form-select-sm custom-select-single" data-placeholder="Select Exp. Format" title="Select Export Format">
+                <option value="">Select Exp. Format</option>
+                <option value="Excel">Excel (.xlsx)</option>
+                <option value="PDF">PDF (.pdf)</option>
+                <option value="Preview">Export Preview</option>
+            </select>
+        </div>
+
+        <button type="button" id="btnResetFilter" class="btn btn-sm btn-outline-secondary" title="Reset Filters" style="height: 31px;">
+            <i class="fas fa-undo"></i>
+        </button>
+    </div>
+
+    <!-- Project Custom Grid Container -->
+    <div class="job-tables-card">
+        <div id="tableLoadingOverlay" class="cjp-loading-overlay">
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status"></div>
+                <div class="small text-muted mt-2 fw-semibold">Loading pending jobs...</div>
+            </div>
+        </div>
+
+        <div class="p-3">
+            <!-- Top Grid Controls: Show X entries | Mode Toggle | Search -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small text-muted">Show</span>
+                    <select id="pageSizeSelect" class="form-select form-select-sm" style="width: auto;">
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <span class="small text-muted">entries</span>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <label for="filterSearchTerm" class="small text-muted mb-0">Search:</label>
+                    <input type="text" id="filterSearchTerm" class="form-control form-control-sm" style="width: 210px;" placeholder="Job, Invoice, B/E, HAWB..." />
+                </div>
+            </div>
+
+            <div class="job-table-outer">
+                <table id="pendingJobsTable" class="table table-bordered table-hover custom-grid-table w-100">
+                    <thead id="pendingJobsHead"></thead>
+                    <tbody id="pendingJobsBody">
+                        <tr>
+                            <td colspan="21" class="text-center text-muted py-4">Loading pending jobs...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Server-Side Pagination Bar -->
+        <div class="cjp-pagination-bar">
+            <span class="small text-muted" id="paginationInfo">Showing 0 to 0 of 0 entries</span>
+            <nav aria-label="Pending jobs pagination">
+                <ul class="pagination pagination-sm mb-0" id="paginationControls"></ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Formosa Footer (Larger text matching portal screenshot) -->
+    <footer class="cjp-footer">
+        <div class="row g-4">
+            <div class="col-12 col-lg-4">
+                <div class="cjp-footer-logo-box">
+                    <img src="@Url.Content("~/images/Formosa.png")" alt="Formosa Logistics" style="height: 34px;" onerror="this.style.display='none'" />
+                    @* <span class="fw-bold text-primary ms-1" style="font-size: 1.05rem;">FORMOSA</span> *@
+                </div>
+                <p class="mb-0" style="line-height: 1.6; color: #e2e8f0; font-size: 0.88rem;">
+                    Formosa Logistic is your number one choice for quality global and local transportation services.
+                    With a comprehensive range of offerings that include Freight Forwarding, Consolidation, Break bulk,
+                    Custom Clearance, Warehousing, Distribution, Project Cargo, Leasing of Heavy Equipment.
+                </p>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h6>Our Services</h6>
+                <ul>
+                    <li>LAND TRANSPORT</li>
+                    <li>SEA FREIGHT</li>
+                    <li>AIR FREIGHT</li>
+                    <li>LOGISTIC SOLUTIONS</li>
+                    <li>INDUSTRY SOLUTIONS</li>
+                </ul>
+            </div>
+            <div class="col-12 col-lg-5">
+                <div class="office-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <strong>HEAD OFFICE:</strong> TCB BHABAN (9TH FLOOR) 1 Kawran Bazar, Dhaka, Bangladesh |
+                    E-mail: info@baygroupco.com | Website: baygroupco.com
+                </div>
+                <div class="office-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <strong>LOGISTICS HUB:</strong> Assign Foara (Level-1), House No:04, Road No:06, Sector:01, Uttara, Dhaka - 1230.
+                </div>
+                <div class="office-item mb-0">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <strong>CHITTAGONG OFFICE:</strong> Masud Building (4th Floor), 522, SK Mujib Road, Agrabad, Chittagong - 4100
+                </div>
+            </div>
+        </div>
+        <div class="cjp-footer-bottom">
+            &copy; @DateTime.Now.Year Formosa Logistics Limited. All rights reserved.
+        </div>
+    </footer>
+</div>
+
+<!-- Export Preview Modal -->
+<div class="modal fade" id="exportPreviewModal" tabindex="-1" aria-labelledby="exportPreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable" style="max-width: 94vw;">
+        <div class="modal-content">
+            <div class="modal-header py-2 px-3 bg-light">
+                <div>
+                    <h6 class="modal-title fw-bold text-primary mb-0" id="exportPreviewModalLabel">
+                        <i class="fas fa-eye me-2"></i><span id="previewReportTitle">Customer Job Portal - Pending Job Report</span>
+                    </h6>
+                    <small class="text-muted" id="previewMetaInfo"></small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <select id="previewFormatSelect" class="form-select form-select-sm" style="width: 115px;">
+                        <option value="Excel">Excel (.xlsx)</option>
+                        <option value="PDF">PDF (.pdf)</option>
+                    </select>
+                    <button type="button" id="btnPreviewDownload" class="btn btn-sm btn-primary">
+                        <i class="fas fa-download me-1"></i>Download
+                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="modal-body p-3">
+                <div id="previewAppliedFilters" class="d-flex flex-wrap gap-2 mb-2"></div>
+                <div id="previewLoading" class="text-center py-4" style="display: none;">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <div class="small text-muted mt-2">Preparing export preview...</div>
+                </div>
+                <div class="table-responsive" style="max-height: 60vh;">
+                    <table class="table table-sm table-bordered table-striped custom-grid-table">
+                        <thead id="previewTableHead"></thead>
+                        <tbody id="previewTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.customerJobPortalConfig = {
+            urls: {
+                getPendingJobs: '@Url.Action("GetPendingJobs", "CustomerJobPortal")',
+                getSummary: '@Url.Action("GetPendingJobSummary", "CustomerJobPortal")',
+                getPortTypes: '@Url.Action("GetPortTypes", "CustomerJobPortal")',
+                getShipmentTypes: '@Url.Action("GetShipmentTypes", "CustomerJobPortal")',
+                exportExcel: '@Url.Action("ExportPendingJobsExcel", "CustomerJobPortal")',
+                exportPdf: '@Url.Action("ExportPendingJobsPdf", "CustomerJobPortal")',
+                previewExport: '@Url.Action("PreviewPendingJobsExport", "CustomerJobPortal")'
+            }
+        };
+    </script>
+    <script src="~/js/pages/customerJobPortalPending.js" asp-append-version="true"></script>
+}

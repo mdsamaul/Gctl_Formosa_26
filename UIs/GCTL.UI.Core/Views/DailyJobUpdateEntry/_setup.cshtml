@@ -1,0 +1,93 @@
+@model GCTL.Core.ViewModels.Update.ShipmentUpdateViewModel
+<form asp-action="Create" method="post" id="shipmentForm">
+    <div class="row pb-2 daily-job-fields-row">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="JobNo" id="jobNoHidden" value="" />
+        <input type="hidden" asp-for="AutoId" id="autoId" value="0" />
+
+        @* ---------- Highlighted Section: Shipment Status, Date & Time, Remarks ---------- *@
+        <div class="col-12" style="display: flex; background: #FFFFE0; align-content: center; align-items: center; padding: 12px; margin: 12px 0;">
+
+            @* ---------- Shipment Status (Select) ---------- *@
+            @await Html.PartialAsync("_DynamicFieldColumn", new DynamicFieldColumnModel
+            {
+                InputId = "shipmentStatus",
+                LabelText = "Shipment Status",
+                FieldType = FieldType.Select,
+                Placeholder = "Select Shipment Status",
+                SelectItems = ViewBag.shipStatus as SelectList,
+                ColumnClass = "col-lg-4 col-md-6",
+                CustomCssClass = "flex-fill",
+                CustomAttributes = new Dictionary<string, string> { { "style", "padding-right:12px;" } },
+                IsRequired = false,
+                ReserveActionSlot = true
+            })
+
+            @* ---------- Date & Time (DualInput: Date + Time) ---------- *@
+            @await Html.PartialAsync("_DynamicFieldColumn", new DynamicFieldColumnModel
+            {
+                InputId = "dateField",
+                InputName = "Date",
+                LabelText = "Date & Time",
+                FieldType = FieldType.DualInput,
+                Placeholder = "dd/mm/yyyy",
+                ColumnClass = "col-lg-4 col-md-6",
+                CustomCssClass = "flex-fill",
+                CustomAttributes = new Dictionary<string, string> { { "style", "padding-left:12px;" } },
+                IsRequired = false,
+                ReserveActionSlot = true,
+                InputCssClass = "custom-datepicker",
+                SecondField = new DynamicFieldColumnModel
+                {
+                    InputId = "timeField",
+                    InputName = "Time",
+                    Placeholder = "Time",
+                    FieldType = FieldType.Text,
+                    IsRequired = false,
+                    InputCssClass = "custom-timepicker",
+                    
+                }
+            })
+
+            @* ---------- Remarks (Textarea) ---------- *@
+            @await Html.PartialAsync("_DynamicFieldColumn", new DynamicFieldColumnModel
+            {
+                InputId = "updateRemarks",
+                LabelText = "Remarks",
+                FieldType = FieldType.Textarea,
+                Placeholder = "Shipment Status",
+                Rows = 1,
+                ColumnClass = "col-lg-4 col-md-6",
+                CustomCssClass = "flex-fill",
+                CustomAttributes = new Dictionary<string, string> { { "style", "padding-left:12px;" } },
+                IsRequired = false,
+                ReserveActionSlot = true
+            })
+        </div>
+
+        @* ---------- Creation Date (ReadonlyDisplay) ---------- *@
+        @await Html.PartialAsync("_DynamicFieldColumn", new DynamicFieldColumnModel
+        {
+            InputId = "creationDate",
+            LabelText = "Creation Date:",
+            FieldType = FieldType.ReadonlyDisplay,
+            ColumnClass = "col-lg-4 col-md-6 d-flex align-items-center create-modify-dateshow",
+            IsRequired = false,
+            ReserveActionSlot = true
+        })
+
+        <div class="col-lg-4 col-md-6 create-modify-dateshow"></div>
+
+        @* ---------- Updated Date (ReadonlyDisplay) ---------- *@
+        @await Html.PartialAsync("_DynamicFieldColumn", new DynamicFieldColumnModel
+        {
+            InputId = "updatedDate",
+            LabelText = "Updated Date:",
+            FieldType = FieldType.ReadonlyDisplay,
+            ColumnClass = "col-lg-4 col-md-6 d-flex align-items-center create-modify-dateshow",
+            IsRequired = false,
+            ReserveActionSlot = true
+        })
+    </div>
+</form>

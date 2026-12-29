@@ -1,0 +1,318 @@
+@model GCTL.Core.ViewModels.BaseViewModel
+
+@{
+    ViewBag.Title = "SQL Executor";
+    Model.PageTitle = "SQL Executor";
+    Model.Breadcrumb = "SQL Executor";
+}
+
+<partial name="_PageHeader" model="Model" />
+
+<section class="content consistent-look">
+    <div class="container-fluid px-2">
+        <div class="row g-2">
+            <!-- Left Sidebar: Database Explorer -->
+            <div class="col-12 col-lg-3">
+                <div class="card rounded shadow-sm">
+                    <div class="card-header py-2 px-3 d-flex justify-content-between align-items-center bg-light">
+                        <span class="fw-bold small"><i class=" me-1 text-primary"></i> Database Explorer</span>
+                        <button type="button" id="btnRefreshObjects" class="btn btn-xs btn-outline-secondary py-0 px-2" title="Refresh Objects">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div class="card-body p-2">
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold mb-1">Screen</label>
+                            <select id="screenFilterDropdown" class="form-select form-select-sm custom-select-single" data-placeholder="-- All Screens --">
+                                <option value="">-- All Screens --</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold mb-1">Report</label>
+                            <select id="reportFilterDropdown" class="form-select form-select-sm custom-select-single" data-placeholder="-- All Reports --">
+                                <option value="">-- All Reports --</option>
+                            </select>
+                        </div>
+
+                        <ul class="nav nav-tabs nav-fill small mb-2" id="dbObjectTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active py-1 px-1" id="tab-tables" data-bs-toggle="tab" type="button">
+                                    Tables <span class="badge bg-secondary-subtle text-dark" id="tablesCount">0</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-1 px-1" id="tab-procs" data-bs-toggle="tab" type="button">
+                                    Procedures <span class="badge bg-secondary-subtle text-dark" id="procsCount">0</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-1 px-1" id="tab-views" data-bs-toggle="tab" type="button">
+                                    Views <span class="badge bg-secondary-subtle text-dark" id="viewsCount">0</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-1 px-1" id="tab-functions" data-bs-toggle="tab" type="button">
+                                    Functions <span class="badge bg-secondary-subtle text-dark" id="functionsCount">0</span>
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div>
+                            <select id="dbObjectDropdown" class="form-select form-select-sm custom-select-single" data-placeholder="-- Select Object --">
+                                <option value="">-- Select Object --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Main Area: Editor / Procedure Runner & Results -->
+            <div class="col-12 col-lg-9" style="min-width: 0;">
+                <div class="card rounded shadow-sm mb-2">
+                    <div class="card-header py-2 px-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <ul class="nav nav-pills nav-sm small" id="executorModeTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active py-1 px-3" id="mode-sql-tab" data-bs-toggle="tab" data-bs-target="#mode-sql-pane" type="button">
+                                    <i class="fas fa-code me-1"></i> SQL Command / Script
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-1 px-3" id="mode-proc-tab" data-bs-toggle="tab" data-bs-target="#mode-proc-pane" type="button">
+                                    <i class="fas fa-cogs me-1"></i> Stored Procedure Runner
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="execStatusBadge" class="badge bg-light text-dark border small">Ready</span>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-2">
+                        <div class="tab-content">
+                            <!-- SQL Editor Pane -->
+                            <div class="tab-pane fade show active" id="mode-sql-pane">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <button type="button" id="btnExecuteSql" class="btn btn-sm btn-success">
+                                            <i class="fas fa-play me-1"></i> Execute (Ctrl+Enter)
+                                        </button>
+                                        <button type="button" id="btnClearSql" class="btn btn-sm btn-outline-secondary">
+                                            <i class="fas fa-eraser me-1"></i> Clear
+                                        </button>
+                                        <button type="button" id="btnAddTableColumn" class="btn btn-sm btn-outline-primary d-none" title="Add a new column to the selected table">
+                                            <i class="fas fa-plus me-1"></i> Add Column
+                                        </button>
+                                        <button type="button" id="btnInsertTemplate" class="btn btn-sm btn-outline-info d-none" title="Generate INSERT statement for the selected table">
+                                            <i class="fas fa-table me-1"></i> Insert Row
+                                        </button>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span id="uploadedSqlFileBadge" class="badge bg-info-subtle text-dark d-none"></span>
+                                        <label for="sqlFileInput" class="btn btn-sm btn-outline-primary mb-0" title="Upload .sql file(s) into editor">
+                                            <i class="fas fa-file-upload me-1"></i> Upload .sql File
+                                        </label>
+                                        <input type="file" id="sqlFileInput" accept=".sql,.txt" multiple class="d-none" />
+                                    </div>
+                                </div>
+
+                                <style>
+                                    #sqlEditorWrapper {
+                                        background: #fff;
+                                    }
+                                    #sqlEditorBackdrop {
+                                        position: absolute;
+                                        inset: 0;
+                                        z-index: 1;
+                                        color: transparent;
+                                        background: #fff;
+                                        pointer-events: none;
+                                        overflow: auto;
+                                        white-space: pre-wrap;
+                                        word-wrap: break-word;
+                                        border-color: transparent;
+                                    }
+                                    #sqlEditor {
+                                        position: relative;
+                                        z-index: 2;
+                                        background: transparent !important;
+                                        color: #212529;
+                                        caret-color: #212529;
+                                    }
+                                    .sql-err-underline {
+                                        color: transparent;
+                                        text-decoration-line: underline;
+                                        text-decoration-style: wavy;
+                                        text-decoration-color: #dc3545;
+                                        text-decoration-thickness: 1.5px;
+                                        text-underline-offset: 2px;
+                                    }
+                                </style>
+                                <div class="position-relative" id="sqlEditorWrapper">
+                                    <div id="sqlEditorBackdrop" class="form-control font-monospace" aria-hidden="true"></div>
+                                    <textarea id="sqlEditor" class="form-control font-monospace" rows="11" spellcheck="false" data-enter-ignore="true" data-prevent-enter-next="true"
+                                              placeholder="-- Write SQL commands, CREATE/ALTER TABLE, or Stored Procedure scripts here (supports GO batches), or drag &amp; drop a .sql file...&#10;SELECT TOP 10 * FROM INFORMATION_SCHEMA.TABLES;"></textarea>
+                                    <div id="sqlAutocompleteMenu" class="list-group shadow position-absolute d-none" style="z-index: 1055; max-height: 220px; overflow-y: auto; min-width: 280px; max-width: 440px; font-size: 0.82rem;"></div>
+                                </div>
+                                <div id="sqlLintHint" class="small text-danger mt-1 d-none"></div>
+                            </div>
+
+                            <!-- Stored Procedure Runner Pane -->
+                            <div class="tab-pane fade" id="mode-proc-pane">
+                                <div class="row g-2 align-items-end mb-2">
+                                    <div class="col-md-8">
+                                        <label class="form-label small fw-bold mb-1">Selected Stored Procedure</label>
+                                        <input type="text" id="selectedProcDisplay" class="form-control form-control-sm font-monospace" readonly placeholder="Click a Stored Procedure from the left panel..." />
+                                        <input type="hidden" id="selectedProcSchema" />
+                                        <input type="hidden" id="selectedProcName" />
+                                    </div>
+                                    <div class="col-md-4 d-flex gap-2">
+                                        <button type="button" id="btnRunProc" class="btn btn-sm btn-success flex-fill">
+                                            <i class="fas fa-play me-1"></i> Run Procedure
+                                        </button>
+                                        <button type="button" id="btnLoadProcScript" class="btn btn-sm btn-outline-primary" title="Open Definition in SQL Editor">
+                                            <i class="fas fa-code"></i> View SQL
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="procParamsContainer" class="border rounded p-2 bg-light">
+                                    <div class="text-muted small">Select a stored procedure from the Database Explorer to load its parameters.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results & Messages Card -->
+                <div class="card rounded shadow-sm">
+                    <div class="card-header py-1 px-3 bg-light d-flex justify-content-between align-items-center">
+                        <ul class="nav nav-tabs card-header-tabs small" id="resultTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active py-1 px-3" id="res-data-tab" data-bs-toggle="tab" data-bs-target="#res-data-pane" type="button">
+                                    <i class="fas fa-table me-1"></i> Results <span class="badge bg-primary-subtle text-primary" id="resultSetCountBadge">0</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-1 px-3" id="res-msg-tab" data-bs-toggle="tab" data-bs-target="#res-msg-pane" type="button">
+                                    <i class="fas fa-terminal me-1"></i> Messages
+                                </button>
+                            </li>
+                        </ul>
+                        <span id="execTimingSpan" class="small text-muted"></span>
+                    </div>
+                    <div class="card-body p-2">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="res-data-pane" style="max-height: 460px; overflow-y: auto; overflow-x: hidden;">
+                                <div class="text-muted small p-2">No results yet. Execute a query or stored procedure to see results.</div>
+                            </div>
+                            <div class="tab-pane fade" id="res-msg-pane" style="max-height: 460px; overflow: auto;">
+                                <pre id="execMessagesOutput" class="mb-0 small font-monospace p-2 bg-light rounded">Ready.</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Indexes Card (Shown when a Screen or Report is selected) -->
+                <div class="card rounded shadow-sm mt-2 d-none" id="screenIndexesCard">
+                    <div class="card-header py-1 px-3 bg-light d-flex justify-content-between align-items-center">
+                        <span class="fw-bold small">
+                            <i class="fas fa-bolt me-1 text-warning"></i> Table Indexes
+                            <span class="badge bg-warning-subtle text-dark ms-1" id="indexesCountBadge">0</span>
+                        </span>
+                    </div>
+                    <div class="card-body p-2" style="max-height: 260px; overflow: auto;" id="screenIndexesBody">
+                        <div class="text-muted small">No indexes found.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add Column Modal -->
+<div class="modal fade" id="addColumnModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2 px-3 bg-light">
+                <h6 class="modal-title fw-bold mb-0"><i class="fas fa-columns me-1 text-primary"></i> Add Column to Table</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="mb-2">
+                    <label class="form-label small fw-bold mb-1">Table</label>
+                    <input type="text" id="addColTableDisplay" class="form-control form-control-sm font-monospace" readonly />
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold mb-1">Column Name <span class="text-danger">*</span></label>
+                        <input type="text" id="addColName" class="form-control form-control-sm font-monospace" placeholder="e.g. Remarks" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold mb-1">Data Type</label>
+                        <select id="addColType" class="form-select form-select-sm font-monospace">
+                            <option value="NVARCHAR(50)">NVARCHAR(50)</option>
+                            <option value="NVARCHAR(100)">NVARCHAR(100)</option>
+                            <option value="NVARCHAR(250)">NVARCHAR(250)</option>
+                            <option value="NVARCHAR(MAX)">NVARCHAR(MAX)</option>
+                            <option value="INT">INT</option>
+                            <option value="BIGINT">BIGINT</option>
+                            <option value="DECIMAL(18, 2)">DECIMAL(18, 2)</option>
+                            <option value="BIT">BIT</option>
+                            <option value="DATE">DATE</option>
+                            <option value="DATETIME">DATETIME</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold mb-1">Default Value (Optional)</label>
+                        <input type="text" id="addColDefault" class="form-control form-control-sm font-monospace" placeholder="e.g. '' or 0 or GETDATE()" />
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="addColNullable" checked />
+                            <label class="form-check-label small" for="addColNullable">Allow NULL</label>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label small fw-bold mb-1">SQL Preview</label>
+                    <pre id="addColSqlPreview" class="p-2 bg-light border rounded small font-monospace mb-0"></pre>
+                </div>
+            </div>
+            <div class="modal-footer py-2 px-3">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="btnAddColToEditor" class="btn btn-sm btn-outline-primary">Load to Editor</button>
+                <button type="button" id="btnAddColExecute" class="btn btn-sm btn-success"><i class="fas fa-plus me-1"></i> Add Column</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Index Script View Modal -->
+<div class="modal fade" id="indexScriptModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2 px-3 bg-light">
+                <h6 class="modal-title fw-bold mb-0" id="indexScriptModalTitle">
+                    <i class="fas fa-bolt me-1 text-warning"></i> Index Script
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <textarea id="indexScriptContent" class="form-control font-monospace small bg-light" rows="14" spellcheck="false" data-enter-ignore="true" data-prevent-enter-next="true" style="resize: vertical;"></textarea>
+            </div>
+            <div class="modal-footer py-2 px-3">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="btnCopyIndexScript" class="btn btn-sm btn-outline-dark"><i class="fas fa-copy me-1"></i> Copy</button>
+                <button type="button" id="btnLoadIndexScriptToEditor" class="btn btn-sm btn-outline-primary"><i class="fas fa-code me-1"></i> Load to Editor</button>
+                <button type="button" id="btnExecuteIndexScript" class="btn btn-sm btn-success"><i class="fas fa-play me-1"></i> Execute</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/sqlExecutor.js" asp-append-version="true"></script>
+}

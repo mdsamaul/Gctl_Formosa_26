@@ -1,0 +1,31 @@
+<div class="ofr-grid-head">
+    <h2 class="ofr-title">Approved requisitions and journal vouchers</h2>
+    <button type="button" class="btn btn-sm btn-outline-primary" id="ofrPrintSelected" disabled>Voucher Report</button>
+</div>
+
+@await Html.PartialAsync("_CustomGrid", new GridModel
+{
+    GridId = "ofrApproved",
+    AjaxUrl = "/OFRApproval/GetAllRequisitionForTopGrid",
+    AjaxMethod = "POST",
+    ServerSide = true,
+    ShowCheckbox = true,
+    CheckColumnData = "ofrNo",
+    CheckAllId = "ofrCheckAll",
+    CheckboxClass = "ofr-check",
+    DefaultSortColumn = "tc",
+    DefaultSortDirection = "desc",
+    PageLengths = [10, 25, 50, 100],
+    CustomGridWrapper = false,
+    EmptyStateText = "No approved requisition found.",
+    Columns = new()
+    {
+        new() { Data = "ofrNo", Header = "OFR No.", Width = "14%", Align = "left", IsEditLink = true, IdField = "ofrNo", EditSelectorClass = "js-edit" },
+        new() { Data = "ofrDate", Header = "OFR Date", Width = "7%", RenderFn = "ofrDate" },
+        new() { Data = "jobNo", Header = "Job No.", Width = "14%", Align = "left", RenderFn = "ofrId" },
+        new() { Data = "customerName", Header = "Customer Name", Width = "13%", Align = "left", RenderFn = "ofrFull" },
+        new() { Data = "billingAddress", Header = "Billing Address", Width = "22%", Align = "left", RenderFn = "ofrFull" },
+        new() { Data = "shipmentMode", Header = "Shipment Mode", Width = "9%", RenderFn = "ofrFull" },
+        new() { Data = "voucherNo", Header = "Voucher", Width = "22%", Align = "left", RenderFn = "ofrVoucher", Sortable = false }
+    }
+})

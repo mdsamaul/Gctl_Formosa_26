@@ -1,0 +1,276 @@
+@using GCTL.Core.ViewModels
+@{
+    ViewData["Title"] = "Employee Advance & Job Expense Report";
+    var companies = ViewBag.Companies as List<CommonSelectVM> ?? new List<CommonSelectVM>();
+    var branches = ViewBag.Branches as List<CommonSelectVM> ?? new List<CommonSelectVM>();
+    var employees = ViewBag.Employees as List<CommonSelectVM> ?? new List<CommonSelectVM>();
+}
+
+<style>
+    .ear-container { padding: 12px 16px; }
+    .ear-cards { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .ear-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); border-left: 4px solid #1b4f72; }
+    .ear-card.opening { border-left-color: #64748b; }
+    .ear-card.advance { border-left-color: #16a34a; }
+    .ear-card.expense { border-left-color: #dc2626; }
+    .ear-card.closing { border-left-color: #2563eb; }
+    .ear-card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; letter-spacing: .4px; }
+    .ear-card-val { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    .ear-card-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    .ear-filter-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+    .ear-filter-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .ear-filter-item { flex: 1 1 150px; min-width: 140px; }
+    .ear-filter-item.wide { flex: 1.8 1 220px; min-width: 210px; }
+    .ear-filter-item label { font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 3px; display: block; }
+
+    .ear-table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }
+    .ear-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .ear-table thead th { background: #1b4f72; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
+    .ear-table tbody td { font-size: 12px; vertical-align: middle; }
+    .ear-row-advance { background-color: #f0fdf4 !important; }
+    .badge-adv { background: #dcfce7; color: #166534; font-weight: 600; padding: 3px 7px; border-radius: 4px; font-size: 11px; }
+    .badge-exp { background: #fee2e2; color: #991b1b; font-weight: 600; padding: 3px 7px; border-radius: 4px; font-size: 11px; }
+    .ear-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+    .ear-ofr-link { color: #0f766e; cursor: pointer; transition: color .15s ease; text-decoration: none; }
+    .ear-ofr-link:hover { color: #115e59 !important; text-decoration: underline !important; }
+    .ear-jv-link { cursor: pointer; transition: color .15s ease; text-decoration: none; }
+    .ear-jv-link:hover { color: #0a58ca !important; text-decoration: underline !important; }
+    @@media (max-width: 992px) {
+        .ear-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+
+<div class="ear-container">
+    @* <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0 fw-bold text-dark">
+            <i class="fas fa-wallet me-2 text-primary"></i>@Html.SmartLocalize("Employee Advance & Job Expense Report")
+        </h5>
+        <span id="earPeriodBadge" class="badge bg-light text-dark border"></span>
+    </div> *@
+
+    <!-- Top Dashboard Cards -->
+    <div class="ear-cards">
+        <div class="ear-card opening">
+            <div class="ear-card-label">Opening Balance</div>
+            <div class="ear-card-val" id="cardOpening">0.00</div>
+            <div class="ear-card-sub" id="cardOpeningSub">Before selected start date</div>
+        </div>
+        <div class="ear-card advance">
+            <div class="ear-card-label">Advance Taken</div>
+            <div class="ear-card-val text-success" id="cardAdvance">0.00</div>
+            <div class="ear-card-sub" id="cardAdvanceSub">0 advance voucher(s)</div>
+        </div>
+        <div class="ear-card expense">
+            <div class="ear-card-label">Total Expense</div>
+            <div class="ear-card-val text-danger" id="cardExpense">0.00</div>
+            <div class="ear-card-sub" id="cardExpenseSub">0 expense item(s)</div>
+        </div>
+        <div class="ear-card closing">
+            <div class="ear-card-label">Current Balance</div>
+            <div class="ear-card-val text-primary" id="cardClosing">0.00</div>
+            <div class="ear-card-sub" id="cardClosingSub">Opening + Advance - Expense</div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="ear-filter-box" id="earFilterForm">
+        <div class="ear-filter-grid">
+            <div class="ear-filter-item">
+                <label for="fCo">@Html.SmartLocalize("Company")</label>
+                <select id="fCo" class="form-select form-select-sm custom-select-single" data-placeholder="Select Company">
+                    <option value="All">All Companies</option>
+                    @foreach (var c in companies)
+                    {
+                        if (c.Code == "001" || (companies.Count == 1))
+                        {
+                            <option value="@c.Code" selected>@c.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@c.Code">@c.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="ear-filter-item">
+                <label for="fBr">@Html.SmartLocalize("Branch")</label>
+                <select id="fBr" class="form-select form-select-sm custom-select-single" data-placeholder="All Branches">
+                    <option value="All">All Branches</option>
+                    @foreach (var b in branches)
+                    {
+                        <option value="@b.Code">@b.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="ear-filter-item wide">
+                <label for="fEmp">@Html.SmartLocalize("Employee (Advance A/C)")</label>
+                <select id="fEmp" class="form-select form-select-sm custom-select-single" data-placeholder="All Employees">
+                    <option value="All" selected>All Employees</option>
+                    @foreach (var emp in employees)
+                    {
+                        <option value="@emp.Code">@emp.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="ear-filter-item">
+                <label for="fTxType">@Html.SmartLocalize("Type")</label>
+                <select id="fTxType" class="form-select form-select-sm custom-select-single" data-placeholder="All">
+                    <option value="All" selected>All (Advance + Expense)</option>
+                    <option value="Advance">Advance Only</option>
+                    <option value="Expense">Expense Only</option>
+                </select>
+            </div>
+
+            <div class="ear-filter-item">
+                <label for="filterQuickRange">@Html.SmartLocalize("Quick Range")</label>
+                <select id="filterQuickRange" class="form-select form-select-sm custom-select-single" data-placeholder="Quick Range">
+                    <option value="today">Today</option>
+                    <option value="1w">1 Week</option>
+                    <option value="1m">1 Month</option>
+                    <option value="3m" selected>3 Months</option>
+                    <option value="6m">6 Months</option>
+                    <option value="1y">1 Year</option>
+                    <option value="custom">Custom</option>
+                </select>
+            </div>
+
+            <div class="ear-filter-item">
+                <label for="fFrom">@Html.SmartLocalize("From Date")</label>
+                <input type="text" id="fFrom" class="form-control form-control-sm custom-datepicker" placeholder="dd/mm/yyyy" autocomplete="off" />
+            </div>
+
+            <div class="ear-filter-item">
+                <label for="fTo">@Html.SmartLocalize("To Date")</label>
+                <input type="text" id="fTo" class="form-control form-control-sm custom-datepicker" placeholder="dd/mm/yyyy" autocomplete="off" />
+            </div>
+
+            <div class="ear-filter-item">
+                <label for="fExport">@Html.SmartLocalize("Export")</label>
+                <select id="fExport" class="form-select form-select-sm">
+                    <option value="">Select Exp. Format</option>
+                    <option value="preview">Preview (PDF)</option>
+                    <option value="pdf">Download PDF</option>
+                    <option value="excel">Download Excel</option>
+                </select>
+            </div>
+
+            <div style="flex: 0 0 auto;">
+                <button type="button" id="btnResetFilters" class="btn btn-sm btn-outline-secondary" title="Reset Filters">
+                    <i class="fas fa-undo me-1"></i>Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="ear-table-card">
+        <div class="ear-toolbar">
+            <div class="d-flex align-items-center gap-2">
+                <span class="small text-muted">Show</span>
+                <select id="earPageSize" class="form-select form-select-sm" style="width: 80px;">
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                    <option value="0">All</option>
+                </select>
+                <span class="small text-muted">entries</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2" style="min-width: 260px;">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="earSearch" class="form-control" placeholder="Search Job No, OFR, Voucher, Customer, Expense..." />
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm ear-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">SL</th>
+                        <th style="width: 90px;">Date</th>
+                        <th style="width: 80px;">Type</th>
+                        <th>Employee</th>
+                        <th>Voucher / OFR No</th>
+                        <th>Job No</th>
+                        <th>Customer</th>
+                        <th>Expense Head / Particulars</th>
+                        <th class="text-end" style="width: 110px;">Advance (Dr)</th>
+                        <th class="text-end" style="width: 110px;">Expense (Cr)</th>
+                        <th class="text-end" style="width: 125px;">Running Balance</th>
+                    </tr>
+                </thead>
+                <tbody id="earTableBody">
+                    <tr>
+                        <td colspan="11" class="text-center py-4 text-muted">
+                            <i class="fas fa-spinner fa-spin me-2"></i>Loading Employee Advance data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="ear-pagination">
+            <div class="small text-muted" id="earPagingInfo">Showing 0 to 0 of 0 entries</div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0" id="earPagination"></ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Journal Voucher Modal -->
+<div class="modal fade" id="earVoucherModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white py-2">
+                <h6 class="modal-title mb-0">
+                    <i class="fas fa-file-invoice-dollar me-2"></i>Journal Voucher Details
+                    <span id="jvModalNoBadge" class="badge bg-light text-primary ms-2"></span>
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="earVoucherModalBody">
+                <div class="text-center py-4 text-muted">
+                    <i class="fas fa-spinner fa-spin me-2"></i>Loading voucher details...
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- OFR Details Modal -->
+<div class="modal fade" id="earOfrModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white py-2">
+                <h6 class="modal-title mb-0">
+                    <i class="fas fa-list-alt me-2"></i>OFR Requisition Details
+                    <span id="ofrModalNoBadge" class="badge bg-light text-dark ms-2"></span>
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="earOfrModalBody">
+                <div class="text-center py-4 text-muted">
+                    <i class="fas fa-spinner fa-spin me-2"></i>Loading OFR details...
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/finance/employeeAdvanceReport.js" asp-append-version="true"></script>
+}
