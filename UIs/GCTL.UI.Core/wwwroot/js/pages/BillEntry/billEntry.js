@@ -146,7 +146,7 @@ $(document).ready(function () {
         var f = window.gctlRenderers.avMoney, due = Number(row.due), received = Number(row.received);
         return '<span class="two">' + f(v) + '<small>' + (due <= 0 ? 'Paid' : received > 0 ? 'Due ' + f(due) : 'Unpaid') + '</small></span>';
     };
-    $(document).on('input change', '#amount, #disc, #billDate, #chargeTableBody input, #expenceDetailTableBody input', function () { billVoucher.queue(); });
+    $(document).on('input change', '#agComm, #onInvVal, #invoiceValue, #invBdtRate, #invBdtTotal, #disc, #billDate, #chargeTableBody input, #expenceDetailTableBody input', function () { billVoucher.queue(); });
     window.refreshBillPreview = function () { billVoucher.queue(); };
     //#endregion
 
@@ -363,9 +363,8 @@ $(document).ready(function () {
             shipmentModeId: $('#shipmentModeId').val() || '',
             destinationId: $('#destinationId').val() || '',
             remarks: $('#remarks').val() || '',
-            agComm: parseFloat($('#agComm').val()) || null,
-            onInvVal: parseFloat($('#onInvVal').val()) || null,
-            amount: parseFloat($('#amount').val()) || null,
+            agComm: parseFloat($('#agComm').val()) || 0,
+            onInvVal: parseFloat($('#onInvVal').val()) || 0,
             specialDiscount: parseFloat($('#disc').val()) || null,
             lcValue: parseFloat($('#lcValue').val()) || null,
             lcValCurrencyId: $('#lcValCurrencyId').val() || '',
@@ -456,41 +455,37 @@ $(document).ready(function () {
         });
     });
 
-    function calculateTotalBillAmount() {
-        var total = 0;
+    function calculateAgencyCommission() {
+        var minComm = parseFloat($('#agComm').val());
+        if (isNaN(minComm) || minComm < 0) minComm = 0;
 
-        // Sum included custom handling charges
-        $('#chargeTableBody tr').each(function () {
-            var $row = $(this);
-            if ($row.find('.includeChk').is(':checked')) {
-                var amt = $row.find('.chcBillAmtInput').length ? parseFloat($row.find('.chcBillAmtInput').val()) : parseFloat($row.data('billamt'));
-                if (!isNaN(amt)) {
-                    total += amt;
-                }
-            }
-        });
+        var onInvPct = parseFloat($('#onInvVal').val());
+        if (isNaN(onInvPct) || onInvPct < 0) onInvPct = 0;
 
-        // Sum included expense details
-        $('#expenceDetailTableBody tr').each(function () {
-            var $row = $(this);
-            if ($row.find('.includeExpenseChk').is(':checked')) {
-                var amt = parseFloat($row.find('.expBillAmtInput').val());
-                if (isNaN(amt)) {
-                    amt = parseFloat($row.data('billamt')) || 0;
-                }
-                if (!isNaN(amt)) {
-                    total += amt;
-                }
-            }
-        });
+        var invBdtTotal = parseFloat($('#invBdtTotal').val());
+        if (isNaN(invBdtTotal) || invBdtTotal < 0) invBdtTotal = 0;
 
-        // Add Agency Commission Amount if populated
-        var agComm = parseFloat($('#agComm').val());
-        // If amount was not manually entered, update #amount with the calculated total
-        $('#amount').val(total.toFixed(2));
-        billVoucher.queue();
+        var pctAmount = Math.round((invBdtTotal * onInvPct) / 100);
+        var agencyAmount = Math.max(minComm, pctAmount);
+
+        $('#amount').val(agencyAmount.toFixed(2));
+        if (typeof billVoucher !== 'undefined' && billVoucher) {
+            billVoucher.queue();
+        }
     }
 
+    function calculateTotalBillAmount() {
+        // #amount is strictly the Agency Commission Amount (not BillAmount).
+        // Total BillAmount is calculated server-side in BillService.PostAsync.
+        if (typeof billVoucher !== 'undefined' && billVoucher) {
+            billVoucher.queue();
+        }
+    }
+
+    $(document).on('input change', '#agComm, #onInvVal', function () {
+        if (window._isPopulatingBillForm) return;
+        calculateAgencyCommission();
+    });
     $(document).on('change', '#chargeTableBody .includeChk', calculateTotalBillAmount);
     $(document).on('input change', '#chargeTableBody .chcBillAmtInput', calculateTotalBillAmount);
     $(document).on('change', '#expenceDetailTableBody .includeExpenseChk', calculateTotalBillAmount);
@@ -553,6 +548,7 @@ $(document).ready(function () {
         } finally {
             _isCalcInProgress = false;
         }
+        calculateAgencyCommission();
     });
     //#endregion
     //#endregion
@@ -1031,6 +1027,14 @@ function populateForm(data) {
     if (!isNaN(curInvVal) && !isNaN(curAssessRate) && !$('#invBdtTotal').val()) {
         $('#invBdtTotal').val((curInvVal * curAssessRate).toFixed(2));
     }
+
+    var minComm = parseFloat($('#agComm').val());
+    if (isNaN(minComm) || minComm < 0) minComm = 0;
+    var onInvPct = parseFloat($('#onInvVal').val());
+    if (isNaN(onInvPct) || onInvPct < 0) onInvPct = 0;
+    var assessTotal = parseFloat($('#invBdtTotal').val());
+    if (isNaN(assessTotal) || assessTotal < 0) assessTotal = 0;
+    $('#amount').val(Math.max(minComm, Math.round((assessTotal * onInvPct) / 100)).toFixed(2));
 
     if (window.initCustomDropdowns) {
         window.initCustomDropdowns(document, true);
