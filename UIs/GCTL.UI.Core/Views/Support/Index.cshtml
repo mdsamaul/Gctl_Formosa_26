@@ -1,0 +1,754 @@
+@{
+    bool isDevSession = ViewBag.IsSupportDevSession == true;
+    bool isErpAdmin = ViewBag.IsErpAdmin == true;
+    bool isDev = ViewBag.IsDeveloper == true;
+    decimal currentDevTC = ViewBag.CurrentDeveloperTC != null ? Convert.ToDecimal(ViewBag.CurrentDeveloperTC) : 0m;
+    string currentUser = (ViewBag.CurrentUser ?? User.Identity?.Name ?? "").ToString();
+    string displayName = (ViewBag.LoginUser ?? currentUser).ToString();
+    var initialTicketTC = ViewBag.InitialTicketTC;
+
+    Layout = isDevSession ? null : "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Support Center";
+}
+@if (isDevSession)
+{
+    @Html.Raw(@"<!DOCTYPE html><html lang=""en""><head><meta charset=""utf-8"" /><meta name=""viewport"" content=""width=device-width, initial-scale=1.0"" /><title>Developer Support Inbox - Formosa</title><link rel=""stylesheet"" href=""https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"" /><link rel=""stylesheet"" href=""https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"" />")
+    <link href="~/css/favourite-notification.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/support-chat.css" rel="stylesheet" asp-append-version="true" />
+    @Html.Raw(@"</head><body class=""bg-light"">")
+    <header class="px-3 py-2 text-white d-flex align-items-center justify-content-between" style="background: linear-gradient(90deg, #0d2f5d 0%, #144078 45%, #1b539a 100%);">
+        <div class="fw-bold d-flex align-items-center gap-2">
+            <i class="bi bi-headset fs-5 text-info"></i> Formosa Support Developer Portal
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="small"><i class="bi bi-person-badge me-1"></i>@displayName</span>
+            <form method="post" asp-controller="Support" asp-action="DevLogout" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-light py-0 px-2">Logout</button>
+            </form>
+        </div>
+    </header>
+}
+
+<div class="container-fluid py-2">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <h5 class="mb-0 fw-bold text-primary d-flex align-items-center gap-2">
+                <i class="bi bi-headset"></i> @(isDev ? "Developer Support Inbox" : "My Support Tickets")
+            </h5>
+            <small class="text-muted">Report bugs, assign multiple developers, and chat in real time.</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @if (isDev)
+            {
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-primary" data-sup-tab="tickets">Tickets</button>
+                    <button type="button" class="btn btn-outline-primary" data-sup-tab="summary">Monthly Summary</button>
+                    @if (isErpAdmin)
+                    {
+                        <button type="button" class="btn btn-outline-primary" data-sup-tab="developers">Developers</button>
+                        <button type="button" class="btn btn-outline-primary" data-sup-tab="settings">Settings</button>
+                    }
+                </div>
+            }
+            @if (!isDevSession)
+            {
+                <button type="button" class="btn btn-success btn-sm" onclick="document.getElementById('supportQuickBtn')?.click();">
+                    <i class="bi bi-plus-lg me-1"></i>New Ticket
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- ================= TAB 1: TICKETS + LIVE CHAT ================= -->
+    <div id="supTabTickets">
+        <div class="support-shell">
+            <div class="support-list-card">
+                <div class="p-2 border-bottom bg-light d-flex flex-column gap-2">
+                    <input type="text" class="form-control form-control-sm" id="supSearch" placeholder="Search code, title, user, ref..." />
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" id="supFilterStatus">
+                            <option value="">All Status</option>
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Waiting">Waiting</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                        <select class="form-select form-select-sm" id="supFilterUrgency">
+                            <option value="">All Urgency</option>
+                            <option value="Urgent">I can't work</option>
+                            <option value="Normal">Work around</option>
+                            <option value="Low">Small issue</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="support-ticket-list" id="supTicketList">
+                    <div class="p-4 text-center text-muted small">Loading tickets...</div>
+                </div>
+            </div>
+
+            <div class="support-chat-card" id="supChatPane">
+                <div class="p-5 text-center text-muted my-auto">
+                    <i class="bi bi-chat-square-text fs-1 d-block mb-2 opacity-50"></i>
+                    Select a ticket on the left to view details and chat in real time.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 2: MONTHLY SUMMARY ================= -->
+    @if (isDev)
+    {
+        <div id="supTabSummary" class="d-none">
+            <div class="card border-0 shadow-sm" style="border-radius:14px;">
+                <div class="card-header bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+                    <h6 class="mb-0 fw-bold">Monthly Ticket Summary</h6>
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" id="sumMonth" style="width:130px;"></select>
+                        <input type="number" class="form-control form-control-sm" id="sumYear" style="width:90px;" />
+                        <button type="button" class="btn btn-primary btn-sm" id="btnLoadSummary">Load</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="support-summary-grid mb-3" id="sumKpis"></div>
+                    <div class="row g-3" id="sumTables"></div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- ================= TAB 3: DEVELOPERS (ERP ADMIN ONLY) ================= -->
+    @if (isErpAdmin)
+    {
+        <div id="supTabDevelopers" class="d-none">
+            <div class="card border-0 shadow-sm mb-3" style="border-radius:14px;">
+                <div class="card-header bg-white border-bottom py-2 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">Standalone Support Developers <small class="text-muted fw-normal">(separate from Users & Employees)</small></h6>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="btnNewDevReset">New Developer</button>
+                </div>
+                <div class="card-body">
+                    <form id="supDevForm" class="row g-2 align-items-end mb-3 pb-3 border-bottom">
+                        <input type="hidden" id="devTC" />
+                        <div class="col-6 col-md-2">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Dev Username *</label>
+                            <input type="text" class="form-control form-control-sm" id="devUsername" required placeholder="nazmul_dev" />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Full Name *</label>
+                            <input type="text" class="form-control form-control-sm" id="devFullName" required placeholder="Nazmul H." />
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Email *</label>
+                            <input type="email" class="form-control form-control-sm" id="devEmail" required placeholder="dev@company.com" />
+                        </div>
+                        <div class="col-6 col-md-2" id="devPasswordWrap">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Password *</label>
+                            <input type="password" class="form-control form-control-sm" id="devPassword" minlength="6" placeholder="Min 6 chars" />
+                        </div>
+                        <div class="col-6 col-md-2 d-flex gap-2 justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-sm px-3" id="btnSaveDev">Save</button>
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-4 pt-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="devIsLead" />
+                                <label class="form-check-label small" for="devIsLead">Lead Developer (To: line + escalations + deactivation alerts)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="devReceiveEmail" checked />
+                                <label class="form-check-label small" for="devReceiveEmail">Receive ticket emails</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="devIsActive" checked />
+                                <label class="form-check-label small" for="devIsActive">Active</label>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Flags</th>
+                                    <th>Last Login</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supDevTableBody">
+                                <tr><td colspan="7" class="text-center text-muted py-3">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 4: SETTINGS (ERP ADMIN ONLY) ================= -->
+        <div id="supTabSettings" class="d-none">
+            <div class="card border-0 shadow-sm" style="border-radius:14px; max-width:760px;">
+                <div class="card-header bg-white border-bottom py-2">
+                    <h6 class="mb-0 fw-bold">Support Settings</h6>
+                </div>
+                <div class="card-body">
+                    <form id="supSettingsForm" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Fallback Developer Emails <small class="text-muted">(used only if no active Developer has ReceiveEmail = 1)</small></label>
+                            <input type="text" class="form-control form-control-sm" id="setDevEmails" placeholder="fallback@company.com" />
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Email Send Mode</label>
+                            <select class="form-select form-select-sm" id="setEmailMode">
+                                <option value="GroupCC">GroupCC (1 email: Lead To, others CC)</option>
+                                <option value="Individual">Individual (separate email per dev)</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Max File (MB)</label>
+                            <input type="number" class="form-control form-control-sm" id="setMaxFile" min="1" max="25" />
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Email Cap (MB)</label>
+                            <input type="number" class="form-control form-control-sm" id="setMaxEmail" min="1" max="20" />
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Remind (min)</label>
+                            <input type="number" class="form-control form-control-sm" id="setRemindMin" min="10" max="1440" />
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Auto-Close (d)</label>
+                            <input type="number" class="form-control form-control-sm" id="setAutoClose" min="1" max="90" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Allowed Extensions</label>
+                            <input type="text" class="form-control form-control-sm" id="setExts" />
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="setEmailOnReply" />
+                                <label class="form-check-label small" for="setEmailOnReply">Email on chat replies</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="setEmailOnResolve" />
+                                <label class="form-check-label small" for="setEmailOnResolve">Email user when ticket is Resolved</label>
+                            </div>
+                        </div>
+                        <div class="col-12 text-end">
+                            <button type="submit" class="btn btn-primary btn-sm px-4">Save Settings</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Resolve Modal -->
+<div class="modal fade" id="supResolveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius:14px;">
+            <div class="modal-header bg-success text-white py-2">
+                <h6 class="modal-title fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Mark Ticket Resolved</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label form-label-sm fw-semibold">What was fixed & what should the user do? <span class="text-danger">*</span></label>
+                <textarea class="form-control form-control-sm" id="supResolutionNote" rows="3" placeholder="e.g. Fixed the voucher save error. Please hard-refresh (Ctrl+F5) and verify."></textarea>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success btn-sm px-3" id="btnConfirmResolveSave">Resolve & Notify User</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Multi-Developer Assign Modal -->
+@if (isDev)
+{
+    <div class="modal fade" id="supAssignModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow" style="border-radius:14px;">
+                <div class="modal-header bg-primary text-white py-2">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-people-fill me-2"></i>Assign Developers</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="supAssignList">Loading...</div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary btn-sm px-3" id="btnSaveAssignDevs">Save Assignment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Reset Password Modal (Admin) -->
+@if (isErpAdmin)
+{
+    <div class="modal fade" id="supResetPwdModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow" style="border-radius:14px;">
+                <div class="modal-header bg-warning py-2">
+                    <h6 class="modal-title fw-bold mb-0">Reset Password</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="resetPwdDevTC" />
+                    <label class="form-label small fw-semibold">New Password (min 6 chars)</label>
+                    <input type="password" class="form-control form-control-sm" id="resetPwdValue" minlength="6" />
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-warning btn-sm w-100 fw-semibold" id="btnDoResetPwd">Reset & Sign Out Dev</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isDevSession)
+{
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+    <script>window.appBaseUrl = '@Url.Content("~/")'; window.resolveUrl = function(p){ return (window.appBaseUrl || '/').replace(/\/$/, '') + p; };</script>
+    <script src="~/js/layout/notifications.js" asp-append-version="true"></script>
+}
+
+@{
+    Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> scriptBody = @<script>
+        (function () {
+            'use strict';
+            var isDev = @(isDev ? "true" : "false");
+            var isDevSession = @(isDevSession ? "true" : "false");
+            var isErpAdmin = @(isErpAdmin ? "true" : "false");
+            var currentDevTC = @currentDevTC.ToString("0");
+            var currentUser = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(currentUser));
+            var activeTicketTC = @(initialTicketTC != null ? initialTicketTC.ToString() : "null");
+            var activeTicket = null;
+            var hubConn = null;
+            var typingTimer = null;
+
+            function resolve(p) { return typeof window.resolveUrl === 'function' ? window.resolveUrl(p) : p; }
+            function esc(s) { return $('<div>').text(s == null ? '' : String(s)).html(); }
+            function notify(t, m, ty) {
+                if (window.gctlShowNotification) window.gctlShowNotification({ title: t, message: m, notificationType: ty || 'Info' });
+                else alert(t + ': ' + m);
+            }
+
+            function urgencyBadge(u) {
+                if (u === 'Urgent') return '<span class="badge bg-danger">I can\'t work</span>';
+                if (u === 'Low') return '<span class="badge bg-secondary">Small issue</span>';
+                return '<span class="badge bg-warning text-dark">Work around</span>';
+            }
+
+            function statusBadge(s) {
+                var cls = s === 'Resolved' ? 'bg-success' : s === 'Closed' ? 'bg-dark' : s === 'In Progress' ? 'bg-primary' : s === 'Waiting' ? 'bg-info text-dark' : 'bg-secondary';
+                return '<span class="badge ' + cls + '">' + esc(s) + '</span>';
+            }
+
+            function devChips(devs) {
+                if (!devs || !devs.length) return '<span class="text-muted" style="font-size:10.5px;">Unassigned</span>';
+                return devs.map(function (d) {
+                    var cls = d.isActive ? (d.isLead ? 'bg-primary-subtle text-primary' : 'bg-light text-dark') : 'bg-danger-subtle text-danger text-decoration-line-through';
+                    return '<span class="badge border ' + cls + '" style="font-size:10px;">' + esc(d.fullName || d.devUsername) + '</span>';
+                }).join(' ');
+            }
+
+            function renderAttachments(atts) {
+                if (!atts || !atts.length) return '';
+                return '<div class="d-flex flex-wrap gap-2 mt-2">' + atts.map(function (a) {
+                    var url = resolve('/Support/Attachment/' + a.tc);
+                    var isImg = /^image\//i.test(a.contentType || '');
+                    if (isImg) return '<a href="' + url + '" target="_blank" rel="noopener"><img class="support-att-img" src="' + url + '" alt="' + esc(a.originalFileName) + '" /></a>';
+                    return '<a class="btn btn-outline-secondary btn-sm py-0 px-2" href="' + url + '" target="_blank" rel="noopener"><i class="bi bi-paperclip me-1"></i>' + esc(a.originalFileName) + '</a>';
+                }).join('') + '</div>';
+            }
+
+            function loadTickets(selectTC) {
+                var qs = new URLSearchParams({
+                    status: $('#supFilterStatus').val() || '',
+                    urgency: $('#supFilterUrgency').val() || '',
+                    search: $('#supSearch').val() || ''
+                });
+                $.get(resolve('/Support/Tickets?' + qs.toString()), function (res) {
+                    var list = (res && res.tickets) || [];
+                    var $list = $('#supTicketList');
+                    if (list.length === 0) { $list.html('<div class="p-4 text-center text-muted small">No tickets found.</div>'); return; }
+                    $list.html(list.map(function (t) {
+                        var active = String(t.tc) === String(activeTicketTC) ? ' active' : '';
+                        var unread = t.unreadCount > 0 ? '<span class="badge rounded-pill bg-danger ms-1">' + t.unreadCount + '</span>' : '';
+                        var reassign = t.needsReassignment ? '<span class="badge bg-danger-subtle text-danger ms-1">Needs Reassign</span>' : '';
+                        return (
+                            '<div class="support-ticket-row' + active + '" data-tc="' + t.tc + '">' +
+                                '<div class="d-flex justify-content-between align-items-center mb-1">' +
+                                    '<span class="fw-bold small text-primary">' + esc(t.ticketCode) + unread + reassign + '</span>' +
+                                    statusBadge(t.status) +
+                                '</div>' +
+                                '<div class="fw-semibold small text-truncate">' + esc(t.title) + '</div>' +
+                                '<div class="d-flex flex-wrap gap-1 mt-1">' + devChips(t.assignedDevelopers) + '</div>' +
+                                '<div class="d-flex justify-content-between align-items-center mt-1">' +
+                                    urgencyBadge(t.urgency) +
+                                    '<span class="text-muted" style="font-size:10.5px;">' + esc(t.lUser) + '</span>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    }).join(''));
+
+                    if (selectTC) openTicket(selectTC);
+                    else if (activeTicketTC && !$list.data('init-opened')) { $list.data('init-opened', true); openTicket(activeTicketTC); }
+                });
+            }
+
+            window.gctlReloadSupportTickets = function (selectTC) { loadTickets(selectTC); };
+
+            function renderMessageBubble(m) {
+                var isMine = String(m.lUser || '').toLowerCase() === String(currentUser || '').toLowerCase();
+                var cls = m.senderRole === 'System' ? 'is-system' : m.isInternalNote ? 'is-internal' : isMine ? 'is-mine' : '';
+                var internalTag = m.isInternalNote ? '<span class="badge bg-warning text-dark me-1">Internal Note</span>' : '';
+                var dt = m.lDate ? new Date(m.lDate).toLocaleString('en-GB') : '';
+                return '<div class="support-msg-bubble ' + cls + '"><div class="support-msg-meta">' + internalTag + '<strong>' + esc(m.lUser) + '</strong> · ' + esc(dt) + '</div><div>' + esc(m.messageText).replace(/\n/g, '<br/>') + '</div>' + renderAttachments(m.attachments) + '</div>';
+            }
+
+            function openTicket(tc) {
+                var prevTC = activeTicketTC;
+                activeTicketTC = tc;
+                $('.support-ticket-row').removeClass('active');
+                $('.support-ticket-row[data-tc="' + tc + '"]').addClass('active');
+
+                if (hubConn && hubConn.state === 'Connected') {
+                    if (prevTC && String(prevTC) !== String(tc)) hubConn.invoke('LeaveTicket', Number(prevTC)).catch(function () { });
+                    hubConn.invoke('JoinTicket', Number(tc)).catch(function () { });
+                }
+
+                $.get(resolve('/Support/TicketDetail/' + tc), function (res) {
+                    if (!res || !res.success || !res.detail) return;
+                    var d = res.detail, t = d.ticket;
+                    activeTicket = t;
+                    if (window.gctlRefreshSupportBadge) window.gctlRefreshSupportBadge();
+
+                    var devActions = isDev ? (
+                        '<div class="d-flex flex-wrap gap-1 align-items-center">' +
+                            (isDevSession ? '<button type="button" class="btn btn-outline-primary btn-sm" id="btnClaimTicket">Claim</button>' : '') +
+                            '<button type="button" class="btn btn-outline-secondary btn-sm" id="btnOpenAssignModal"><i class="bi bi-people me-1"></i>Assign</button>' +
+                            '<select class="form-select form-select-sm" id="supStatusSelect" style="width:125px;">' +
+                                ['Open','In Progress','Waiting','Resolved','Closed'].map(function (st) { return '<option value="' + st + '"' + (t.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') +
+                            '</select>' +
+                            '<button type="button" class="btn btn-outline-success btn-sm" id="btnOpenResolveModal">Resolve</button>' +
+                        '</div>'
+                    ) : (
+                        t.status === 'Resolved'
+                            ? '<div class="d-flex gap-1"><button class="btn btn-success btn-sm" id="btnUserConfirmClose">Confirm Resolved</button><button class="btn btn-outline-warning btn-sm" id="btnUserReopen">Reopen</button></div>'
+                            : (t.status === 'Closed' ? '<button class="btn btn-outline-warning btn-sm" id="btnUserReopen">Reopen</button>' : statusBadge(t.status))
+                    );
+
+                    var techBox = (isDev && (t.pageUrl || t.browserInfo || t.errorLogJson))
+                        ? '<details class="small mt-2 border rounded p-2 bg-white"><summary class="fw-semibold text-secondary" style="cursor:pointer;">Technical Context</summary>' +
+                          (t.pageUrl ? '<div class="mt-1"><strong>URL:</strong> ' + esc(t.pageUrl) + '</div>' : '') +
+                          (t.browserInfo ? '<div><strong>Browser:</strong> ' + esc(t.browserInfo) + '</div>' : '') +
+                          (t.errorLogJson ? '<pre class="mt-1 mb-0 p-2 bg-light rounded" style="max-height:140px;overflow:auto;font-size:11px;">' + esc(t.errorLogJson) + '</pre>' : '') + '</details>'
+                        : '';
+
+                    var cannedBar = isDev
+                        ? '<div class="d-flex flex-wrap gap-1 mb-1"><button type="button" class="btn btn-light border btn-sm py-0 px-2 small sup-canned" data-text="Fixed — please hard-refresh (Ctrl+F5) and verify.">Hard-refresh fix</button><button type="button" class="btn btn-light border btn-sm py-0 px-2 small sup-canned" data-text="Could you please share a screenshot of the exact error or record number?">Ask screenshot</button></div>'
+                        : '';
+
+                    var internalCheck = isDevSession
+                        ? '<div class="form-check form-check-inline mb-0"><input class="form-check-input" type="checkbox" id="supInternalCheck" /><label class="form-check-label small fw-semibold text-warning-emphasis" for="supInternalCheck">Internal Note (dev only)</label></div>'
+                        : '';
+
+                    var resBanner = t.resolutionNote
+                        ? '<div class="alert alert-success py-2 px-3 small mb-0 rounded-0 border-0 border-bottom"><strong>Resolution:</strong> ' + esc(t.resolutionNote) + '</div>'
+                        : '';
+
+                    $('#supChatPane').html(
+                        '<div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-start gap-2">' +
+                            '<div class="min-w-0">' +
+                                '<div class="d-flex align-items-center gap-2 flex-wrap">' +
+                                    '<span class="fw-bold text-primary">' + esc(t.ticketCode) + '</span>' + urgencyBadge(t.urgency) +
+                                    '<span class="badge bg-light text-dark border">' + esc(t.category) + '</span>' +
+                                    (t.recordRef ? '<span class="badge bg-info-subtle text-info-emphasis border">Ref: ' + esc(t.recordRef) + '</span>' : '') +
+                                '</div>' +
+                                '<div class="fw-bold mt-1">' + esc(t.title) + '</div>' +
+                                '<div class="small text-muted">By <strong>' + esc(t.lUser) + '</strong>' + (t.pageName ? ' · ' + esc(t.pageName) : '') + ' · Assigned: ' + devChips(t.assignedDevelopers) + '</div>' +
+                            '</div>' + devActions +
+                        '</div>' + resBanner +
+                        '<div class="support-messages-area" id="supMessagesArea">' +
+                            '<div class="support-msg-bubble"><div class="support-msg-meta"><strong>' + esc(t.lUser) + '</strong> · Initial Report</div><div>' + esc(t.description).replace(/\n/g, '<br/>') + '</div>' + renderAttachments(d.initialAttachments) + techBox + '</div>' +
+                            d.messages.map(renderMessageBubble).join('') +
+                        '</div>' +
+                        '<div class="px-3 pt-1 small text-muted" id="supTypingBar" style="min-height:18px;"></div>' +
+                        '<form id="supReplyForm" class="p-2 border-top bg-white">' + cannedBar +
+                            '<div class="input-group input-group-sm"><textarea class="form-control" id="supReplyText" rows="2" placeholder="Write a reply..."></textarea><button class="btn btn-primary px-3" type="submit" id="supReplySendBtn"><i class="bi bi-send-fill"></i></button></div>' +
+                            '<div class="d-flex flex-wrap justify-content-between align-items-center mt-1 gap-2"><div class="d-flex align-items-center gap-3"><input type="file" id="supReplyFiles" multiple class="form-control form-control-sm" style="max-width:230px;" />' + internalCheck + '</div></div>' +
+                        '</form>'
+                    );
+                    scrollChatBottom();
+                });
+            }
+
+            function scrollChatBottom() { var el = document.getElementById('supMessagesArea'); if (el) el.scrollTop = el.scrollHeight; }
+
+            $(document).on('click', '.support-ticket-row', function () { openTicket($(this).data('tc')); });
+            $(document).on('click', '.sup-canned', function () { $('#supReplyText').val($(this).data('text')).focus(); });
+            $(document).on('input', '#supReplyText', function () { if (hubConn && hubConn.state === 'Connected' && activeTicketTC) hubConn.invoke('NotifyTyping', Number(activeTicketTC)).catch(function () { }); });
+
+            $(document).on('click', '#btnClaimTicket', function () {
+                if (!activeTicketTC) return;
+                $.post(resolve('/Support/ClaimTicket?ticketTC=' + activeTicketTC), function (res) {
+                    if (res && res.success) { notify('Claimed', 'Ticket assigned to you.', 'Success'); loadTickets(activeTicketTC); }
+                });
+            });
+
+            $(document).on('click', '#btnOpenAssignModal', function () {
+                if (!activeTicketTC || !activeTicket) return;
+                var currentIds = (activeTicket.assignedDevelopers || []).map(function (d) { return String(d.tc); });
+                $.get(resolve('/Support/ActiveDevelopers'), function (devs) {
+                    if (!devs || !devs.length) { $('#supAssignList').html('<div class="small text-muted">No active developers found.</div>'); }
+                    else {
+                        $('#supAssignList').html(devs.map(function (d) {
+                            var chk = currentIds.indexOf(String(d.tc)) >= 0 ? ' checked' : '';
+                            return '<div class="form-check mb-1"><input class="form-check-input assign-dev-chk" type="checkbox" value="' + d.tc + '" id="adev_' + d.tc + '"' + chk + ' /><label class="form-check-label small" for="adev_' + d.tc + '"><strong>' + esc(d.fullName) + '</strong> (' + esc(d.devUsername) + ')' + (d.isLead ? ' <span class="badge bg-primary-subtle text-primary">Lead</span>' : '') + '</label></div>';
+                        }).join(''));
+                    }
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('supAssignModal')).show();
+                });
+            });
+
+            $('#btnSaveAssignDevs').on('click', function () {
+                var ids = $('.assign-dev-chk:checked').map(function () { return Number($(this).val()); }).get();
+                $.ajax({
+                    url: resolve('/Support/AssignDevelopers'),
+                    type: 'POST', contentType: 'application/json',
+                    data: JSON.stringify({ ticketTC: activeTicketTC, developerTCs: ids }),
+                    success: function () {
+                        bootstrap.Modal.getInstance(document.getElementById('supAssignModal'))?.hide();
+                        notify('Assigned', 'Developer assignments updated.', 'Success');
+                        loadTickets(activeTicketTC);
+                    }
+                });
+            });
+
+            $(document).on('submit', '#supReplyForm', function (e) {
+                e.preventDefault();
+                var text = ($('#supReplyText').val() || '').trim();
+                if (!text || !activeTicketTC) return;
+                var $btn = $('#supReplySendBtn'); if ($btn.prop('disabled')) return; $btn.prop('disabled', true);
+                var fd = new FormData();
+                fd.append('TicketTC', activeTicketTC); fd.append('MessageText', text);
+                fd.append('IsInternalNote', $('#supInternalCheck').is(':checked') ? 'true' : 'false');
+                var fi = document.getElementById('supReplyFiles');
+                if (fi && fi.files) Array.from(fi.files).forEach(function (f) { fd.append('Files', f, f.name); });
+                fetch(resolve('/Support/SendMessage'), { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) { if (res && res.success) { $('#supReplyText').val(''); if (fi) fi.value = ''; } else notify('Error', (res && res.message) || 'Failed.', 'Error'); })
+                    .finally(function () { $btn.prop('disabled', false); });
+            });
+
+            $(document).on('change', '#supStatusSelect', function () {
+                var val = $(this).val();
+                if (val === 'Resolved') { bootstrap.Modal.getOrCreateInstance(document.getElementById('supResolveModal')).show(); return; }
+                changeStatus(val, null);
+            });
+            $(document).on('click', '#btnOpenResolveModal', function () { bootstrap.Modal.getOrCreateInstance(document.getElementById('supResolveModal')).show(); });
+            $('#btnConfirmResolveSave').on('click', function () {
+                var note = ($('#supResolutionNote').val() || '').trim();
+                if (!note) { notify('Validation', 'Please write a short resolution note.', 'Warning'); return; }
+                changeStatus('Resolved', note, function () { $('#supResolutionNote').val(''); bootstrap.Modal.getInstance(document.getElementById('supResolveModal'))?.hide(); });
+            });
+            $(document).on('click', '#btnUserConfirmClose', function () { changeStatus('Closed', null); });
+            $(document).on('click', '#btnUserReopen', function () { changeStatus('Open', null); });
+
+            function changeStatus(status, note, onOk) {
+                $.ajax({
+                    url: resolve('/Support/UpdateStatus'),
+                    type: 'POST', contentType: 'application/json',
+                    data: JSON.stringify({ ticketTC: activeTicketTC, status: status, resolutionNote: note }),
+                    success: function (res) { if (res && res.success) { notify('Updated', 'Status updated to ' + status + '.', 'Success'); if (onOk) onOk(); loadTickets(activeTicketTC); } else notify('Error', (res && res.message) || 'Failed.', 'Error'); }
+                });
+            }
+
+            $('#supFilterStatus, #supFilterUrgency').on('change', function () { loadTickets(); });
+            $('#supSearch').on('input', function () { loadTickets(); });
+
+            $('[data-sup-tab]').on('click', function () {
+                var tab = $(this).data('sup-tab');
+                $('[data-sup-tab]').removeClass('btn-primary').addClass('btn-outline-primary');
+                $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+                $('#supTabTickets').toggleClass('d-none', tab !== 'tickets');
+                $('#supTabSummary').toggleClass('d-none', tab !== 'summary');
+                $('#supTabDevelopers').toggleClass('d-none', tab !== 'developers');
+                $('#supTabSettings').toggleClass('d-none', tab !== 'settings');
+                if (tab === 'summary') loadSummary();
+                if (tab === 'developers') loadDevelopers();
+                if (tab === 'settings') loadSettings();
+            });
+
+            if (isDev) {
+                var now = new Date(), months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+                $('#sumMonth').html(months.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (i === now.getMonth() ? ' selected' : '') + '>' + m + '</option>'; }).join(''));
+                $('#sumYear').val(now.getFullYear());
+                $('#btnLoadSummary').on('click', loadSummary);
+            }
+
+            if (isErpAdmin) {
+                function resetDevForm() {
+                    $('#devTC').val(''); $('#devUsername').val('').prop('disabled', false); $('#devFullName, #devEmail, #devPassword').val('');
+                    $('#devPasswordWrap').removeClass('d-none'); $('#devPassword').prop('required', true);
+                    $('#devIsLead').prop('checked', false); $('#devReceiveEmail, #devIsActive').prop('checked', true);
+                }
+                $('#btnNewDevReset').on('click', resetDevForm);
+
+                $('#supDevForm').on('submit', function (e) {
+                    e.preventDefault();
+                    var tc = $('#devTC').val();
+                    var payload = {
+                        tc: tc ? Number(tc) : null,
+                        devUsername: $('#devUsername').val().trim(),
+                        fullName: $('#devFullName').val().trim(),
+                        email: $('#devEmail').val().trim(),
+                        password: $('#devPassword').val(),
+                        isLead: $('#devIsLead').is(':checked'),
+                        receiveEmail: $('#devReceiveEmail').is(':checked'),
+                        isActive: $('#devIsActive').is(':checked')
+                    };
+                    $.ajax({
+                        url: resolve('/Support/SaveDeveloper'), type: 'POST', contentType: 'application/json',
+                        data: JSON.stringify(payload),
+                        success: function (res) { if (res && res.success) { notify('Saved', res.message, 'Success'); resetDevForm(); loadDevelopers(); } else notify('Error', (res && res.message) || 'Failed.', 'Error'); },
+                        error: function (xhr) { notify('Error', (xhr.responseJSON && xhr.responseJSON.message) || 'Failed.', 'Error'); }
+                    });
+                });
+
+                $(document).on('click', '.btn-edit-dev', function () {
+                    var d = $(this).data('dev');
+                    $('#devTC').val(d.tc); $('#devUsername').val(d.devUsername).prop('disabled', true);
+                    $('#devFullName').val(d.fullName); $('#devEmail').val(d.email);
+                    $('#devPasswordWrap').addClass('d-none'); $('#devPassword').prop('required', false);
+                    $('#devIsLead').prop('checked', !!d.isLead); $('#devReceiveEmail').prop('checked', !!d.receiveEmail); $('#devIsActive').prop('checked', !!d.isActive);
+                });
+
+                $(document).on('click', '.btn-toggle-dev', function () {
+                    var tc = $(this).data('tc'), next = $(this).data('next');
+                    $.post(resolve('/Support/SetDeveloperActive?developerTC=' + tc + '&isActive=' + next), function (res) {
+                        if (res && res.success) { notify('Updated', res.message, next ? 'Success' : 'Warning'); loadDevelopers(); }
+                    });
+                });
+
+                $(document).on('click', '.btn-reset-pwd', function () {
+                    $('#resetPwdDevTC').val($(this).data('tc')); $('#resetPwdValue').val('');
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('supResetPwdModal')).show();
+                });
+
+                $('#btnDoResetPwd').on('click', function () {
+                    $.ajax({
+                        url: resolve('/Support/ResetDeveloperPassword'), type: 'POST', contentType: 'application/json',
+                        data: JSON.stringify({ developerTC: Number($('#resetPwdDevTC').val()), newPassword: $('#resetPwdValue').val() }),
+                        success: function (res) { notify('Password Reset', res.message, 'Success'); bootstrap.Modal.getInstance(document.getElementById('supResetPwdModal'))?.hide(); },
+                        error: function (xhr) { notify('Error', (xhr.responseJSON && xhr.responseJSON.message) || 'Failed.', 'Error'); }
+                    });
+                });
+
+                $('#supSettingsForm').on('submit', function (e) {
+                    e.preventDefault();
+                    var payload = {
+                        tc: 1, developerEmails: $('#setDevEmails').val(), emailSendMode: $('#setEmailMode').val(),
+                        maxFileSizeMb: Number($('#setMaxFile').val()) || 10, maxEmailTotalMb: Number($('#setMaxEmail').val()) || 15,
+                        allowedExtensions: $('#setExts').val(), autoEmailOnReply: $('#setEmailOnReply').is(':checked'),
+                        emailUserOnResolve: $('#setEmailOnResolve').is(':checked'), urgentReminderMinutes: Number($('#setRemindMin').val()) || 60,
+                        autoCloseDays: Number($('#setAutoClose').val()) || 7
+                    };
+                    $.ajax({
+                        url: resolve('/Support/Settings'), type: 'POST', contentType: 'application/json',
+                        data: JSON.stringify(payload),
+                        success: function (res) { notify('Saved', res.message || 'Settings saved.', 'Success'); }
+                    });
+                });
+            }
+
+            function loadDevelopers() {
+                $.get(resolve('/Support/Developers'), function (rows) {
+                    var $tb = $('#supDevTableBody');
+                    if (!rows || !rows.length) { $tb.html('<tr><td colspan="7" class="text-center text-muted py-3">No developers added yet.</td></tr>'); return; }
+                    $tb.html(rows.map(function (d) {
+                        var flags = (d.isLead ? '<span class="badge bg-primary me-1">Lead</span>' : '') + (d.receiveEmail ? '<span class="badge bg-info-subtle text-info-emphasis border">Email</span>' : '');
+                        var st = d.isActive ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>';
+                        var last = d.lastLoginAt ? new Date(d.lastLoginAt).toLocaleString('en-GB') : '-';
+                        var json = esc(JSON.stringify(d));
+                        return '<tr><td class="fw-semibold">' + esc(d.devUsername) + '</td><td>' + esc(d.fullName) + '</td><td>' + esc(d.email) + '</td><td>' + flags + '</td><td class="small">' + esc(last) + '</td><td>' + st + '</td><td class="text-end text-nowrap">' +
+                            '<button class="btn btn-outline-primary btn-sm py-0 px-2 me-1 btn-edit-dev" data-dev=\'' + json + '\'>Edit</button>' +
+                            '<button class="btn btn-outline-warning btn-sm py-0 px-2 me-1 btn-reset-pwd" data-tc="' + d.tc + '">Reset Pwd</button>' +
+                            '<button class="btn btn-outline-' + (d.isActive ? 'danger' : 'success') + ' btn-sm py-0 px-2 btn-toggle-dev" data-tc="' + d.tc + '" data-next="' + (!d.isActive) + '">' + (d.isActive ? 'Deactivate' : 'Activate') + '</button></td></tr>';
+                    }).join(''));
+                });
+            }
+
+            function loadSettings() {
+                $.get(resolve('/Support/Settings'), function (s) {
+                    if (!s) return;
+                    $('#setDevEmails').val(s.developerEmails || ''); $('#setEmailMode').val(s.emailSendMode || 'GroupCC');
+                    $('#setMaxFile').val(s.maxFileSizeMb || 10); $('#setMaxEmail').val(s.maxEmailTotalMb || 15);
+                    $('#setRemindMin').val(s.urgentReminderMinutes || 60); $('#setAutoClose').val(s.autoCloseDays || 7);
+                    $('#setExts').val(s.allowedExtensions || ''); $('#setEmailOnReply').prop('checked', !!s.autoEmailOnReply);
+                    $('#setEmailOnResolve').prop('checked', s.emailUserOnResolve !== false);
+                });
+            }
+
+            function renderSummaryCard(title, rows) {
+                var body = (rows && rows.length) ? rows.map(function (r) { return '<tr><td>' + esc(r.label) + '</td><td class="text-end fw-bold">' + r.count + '</td></tr>'; }).join('') : '<tr><td colspan="2" class="text-muted text-center">No data</td></tr>';
+                return '<div class="col-12 col-md-6"><div class="border rounded p-2 h-100"><div class="fw-bold small mb-2">' + esc(title) + '</div><table class="table table-sm mb-0"><tbody>' + body + '</tbody></table></div></div>';
+            }
+
+            function loadSummary() {
+                $.get(resolve('/Support/MonthlySummary?year=' + $('#sumYear').val() + '&month=' + $('#sumMonth').val()), function (s) {
+                    if (!s) return;
+                    $('#sumKpis').html(
+                        '<div class="support-kpi-card"><div class="small text-muted">Total</div><div class="fs-4 fw-bold">' + s.totalTickets + '</div></div>' +
+                        '<div class="support-kpi-card"><div class="small text-muted">Open</div><div class="fs-4 fw-bold text-primary">' + s.openCount + '</div></div>' +
+                        '<div class="support-kpi-card"><div class="small text-muted">Urgent</div><div class="fs-4 fw-bold text-danger">' + s.urgentCount + '</div></div>' +
+                        '<div class="support-kpi-card"><div class="small text-muted">Resolved</div><div class="fs-4 fw-bold text-success">' + s.resolvedCount + '</div></div>' +
+                        '<div class="support-kpi-card"><div class="small text-muted">Closed</div><div class="fs-4 fw-bold text-secondary">' + s.closedCount + '</div></div>'
+                    );
+                    $('#sumTables').html(renderSummaryCard('By Page (Top Modules)', s.byPage) + renderSummaryCard('By Category', s.byCategory) + renderSummaryCard('By Urgency', s.byUrgency) + renderSummaryCard('By Status', s.byStatus));
+                });
+            }
+
+            if (typeof signalR !== 'undefined') {
+                hubConn = new signalR.HubConnectionBuilder().withUrl(resolve('/hubs/support')).withAutomaticReconnect().build();
+                hubConn.on('SupportMessageReceived', function (msg) {
+                    if (!msg) return;
+                    if (String(msg.ticketTC) === String(activeTicketTC)) { $('#supMessagesArea').append(renderMessageBubble(msg)); scrollChatBottom(); if (window.gctlRefreshSupportBadge) window.gctlRefreshSupportBadge(); }
+                    else loadTickets();
+                });
+                hubConn.on('SupportStatusChanged', function (ev) { if (ev && String(ev.ticketTC) === String(activeTicketTC)) openTicket(activeTicketTC); loadTickets(); });
+                hubConn.on('SupportTicketCreated', function () { loadTickets(); if (window.gctlRefreshSupportBadge) window.gctlRefreshSupportBadge(); });
+                hubConn.on('SupportAssignmentChanged', function (ev) { loadTickets(ev && String(ev.ticketTC) === String(activeTicketTC) ? activeTicketTC : null); });
+                hubConn.on('SupportTyping', function (ev) {
+                    if (ev && String(ev.ticketTC) === String(activeTicketTC)) { $('#supTypingBar').text(ev.username + ' is typing...'); clearTimeout(typingTimer); typingTimer = setTimeout(function () { $('#supTypingBar').text(''); }, 2000); }
+                });
+                hubConn.on('SupportForceDisconnect', function (reason) {
+                    alert(reason || 'Your session has ended.');
+                    window.location.href = resolve('/Support/DevLogin');
+                });
+                hubConn.start().then(function () { if (activeTicketTC) hubConn.invoke('JoinTicket', Number(activeTicketTC)).catch(function () { }); }).catch(function () { });
+            }
+
+            loadTickets();
+        })();
+    </script>;
+}
+
+@if (isDevSession)
+{
+    @scriptBody(null)
+    @Html.Raw("</body></html>")
+}
+else
+{
+    @section Scripts {
+        @scriptBody(null)
+    }
+}

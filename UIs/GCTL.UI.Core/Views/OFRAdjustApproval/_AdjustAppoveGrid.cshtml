@@ -1,0 +1,30 @@
+<div class="ofr-grid-head"><h2 class="ofr-title">Waiting for approval</h2></div>
+<partial name="_OfrFilterBar" />
+
+@await Html.PartialAsync("_CustomGrid", new GridModel
+{
+    GridId = "ofrPending",
+    AjaxUrl = "/OFRAdjustApproval/GetAllRequisitionTopGrid",
+    AjaxMethod = "POST",
+    ServerSide = true,
+    UseRadio = true,
+    RadioName = "ofrJobSelect",
+    CheckColumnData = "jobNo",
+    DefaultSortColumn = "jobDate",
+    DefaultSortDirection = "desc",
+    PageLengths = [5, 10, 25, 50, 100],
+    DefaultPageLength = 5,
+    CustomGridWrapper = false,
+    EmptyStateText = "No requisition is waiting for approval.",
+    Columns = new()
+    {
+        new() { Data = "jobNo", Header = "Job No.", Width = "15%", Align = "left", RenderFn = "ofrId" },
+        new() { Data = "jobDate", Header = "Job Date", Width = "8%", RenderFn = "ofrDate" },
+        new() { Data = "shipmentMode", Header = "Shipment Mode", Width = "10%", RenderFn = "ofrFull" },
+        new() { Data = "customerName", Header = "Customer", Width = "16%", Align = "left", RenderFn = "ofrFull" },
+        new() { Data = "customerAddress", Header = "Address", Width = "23%", Align = "left", RenderFn = "ofrFull" },
+        new() { Data = "docReceivedDate", Header = "Doc Received", Width = "9%", RenderFn = "ofrDate" },
+        new() { Data = "invoice", Header = "Invoice No.", Width = "10%", Align = "left", RenderFn = "ofrText" },
+        new() { Data = "beNo", Header = "B/E No.", Width = "9%", Align = "left", RenderFn = "ofrText" }
+    }
+})

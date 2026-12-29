@@ -1,0 +1,922 @@
+@model GCTL.Core.ViewModels.ClearAndF.Update.ShipmentUpdateViewModel
+
+@{
+    ViewData["Title"] = "Bill Entry";
+}
+
+<link href="~/css/selectCSS.css" rel="stylesheet" asp-append-version="true" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="~/css/custom/custom-datatable.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/pages/ofr-approval.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/pages/account-posting.css" asp-append-version="true" />
+
+<style>
+    #chargeTable th,
+    #chargeTable td{
+        padding-top:4px !important;
+        padding-bottom: 4px !important;
+    }
+
+    .sticky-bar {
+        position: sticky;
+    }
+
+    /* Flat Design */
+    .custom-fieldset,
+    .custom-fieldset:hover,
+    .card,
+    .card:hover,
+    .btn,
+    .btn:hover,
+    .form-control,
+    .form-select,
+    .table {
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .custom-fieldset {
+        position: relative;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 4px;
+        padding: 18px 14px 12px 14px;
+        margin-top: 20px !important;
+        margin-bottom: 20px !important;
+        background-color: #fff;
+    }
+
+    .custom-fieldset legend {
+        position: absolute;
+        top: -11px;
+        left: 14px;
+        background-color: #fff;
+        padding: 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        border-radius: 3px;
+        width: auto;
+        margin-bottom: 0;
+    }
+
+    .bottom-nav .card {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 4px !important;
+    }
+
+    .form-control-sm, .form-select-sm, textarea.form-control-sm {
+        font-size: 13px;
+        padding: 2px 6px;
+        height: 28px;
+        /* border-radius: 3px; */
+        color: #000 !important;
+    }
+
+    textarea.form-control-sm {
+        height: auto;
+    }
+
+    label.form-label, label.col-form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 1px;
+    }
+
+    .bg-light-input {
+        background-color: #f0f1f2 !important;
+    }
+
+
+    .table-sm td {
+        padding: 0.3rem 0.45rem;
+        font-size: 13px;
+    }
+
+    .input-group .input-group-text {
+        padding-top: 0px !important;
+        padding-bottom: 0px !important;
+        border-top-left-radius: 3px !important;
+        border-bottom-left-radius: 3px !important;
+        font-size: 0.78rem;
+    }
+
+    .custom-dd-box {
+        min-height: 28px !important;
+        height: 28px !important;
+        padding: 0 6px !important;
+        border-radius: 3px !important;
+    }
+    .custom-dd-input {
+        font-size: 13px !important;
+    }
+
+
+    /* Ultra-compact Custom Handling Charge Table */
+    .chc-compact-fieldset {
+        padding: 8px 10px 4px 10px !important;
+        margin-top: 10px !important;
+        margin-bottom: 10px !important;
+    }
+
+    #chargeTable thead th,
+    #expenceDetailTable thead th {
+        padding: 6px 4px !important;
+        line-height: 1.2 !important;
+        font-size: 11.5px !important;
+        vertical-align: middle !important;
+    }
+
+    #chargeTable thead th:has(br),
+    #expenceDetailTable thead th:has(br) {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+        line-height: 1.15 !important;
+    }
+
+    #chargeTable tbody td,
+    #expenceDetailTable tbody td {
+        padding: 1px 3px !important;
+        font-size: 12px !important;
+        line-height: 1 !important;
+        vertical-align: middle !important;
+    }
+
+    #chargeTable .chcDescInput,
+    #chargeTable .chcBillAmtInput,
+    #expenceDetailTable .expBillAmtInput {
+        height: 22px !important;
+        font-size: 12px !important;
+        padding: 0 4px !important;
+        line-height: 20px !important;
+    }
+
+    #chargeTable .form-check-input,
+    #expenceDetailTable .form-check-input {
+        margin: 0 !important;
+        width: 14px !important;
+        height: 14px !important;
+    }
+
+    #chargeTable .deleteChrgBtn {
+        padding: 0 2px !important;
+        line-height: 1 !important;
+        font-size: 12px !important;
+    }
+
+    .jbe-5col-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+        align-items: stretch;
+        background: #ffffff;
+        border: none;
+        padding: 6px 2px;
+    }
+
+    .jbe-5col-grid > div > .form-label {
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: capitalize;
+        letter-spacing: 0.15px;
+        color: #64748b;
+        margin-bottom: 2px;
+        display: block;
+    }
+
+    .jbe-ro-box {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        background: #f4f6f99c;
+        /* border: 1px solid #edf0f5; */
+        border-radius: 4px;
+        padding: 0px 8px;
+    }
+
+    .jbe-ro-box input,
+    .jbe-ro-box .flatpickr-alt-input,
+    .jbe-ro-box .flatpickr-wrapper,
+    .jbe-ro-box .custom-datepicker-wrapper {
+        display: none !important;
+    }
+
+    .jbe-ro-val {
+        font-size: 12.5px;
+        font-weight: 600 !important;
+        color: #1e293b !important;
+        background: transparent;
+        border: none;
+        padding: 0;
+        min-height: 18px;
+        line-height: 1.35;
+        word-break: break-word;
+    }
+
+    @@media (max-width: 1200px) {
+        .jbe-5col-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @@media (max-width: 768px) {
+        .jbe-5col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @@media (max-width: 576px) {
+        .jbe-5col-grid { grid-template-columns: 1fr; }
+    }
+
+</style>
+
+@{
+    bool canAdd = ViewBag.CanAdd as bool? ?? false;
+    bool canEdit = ViewBag.CanEdit as bool? ?? false;
+    bool canSave = canAdd || canEdit;
+    bool canDelete = ViewBag.CanDelete as bool? ?? false;
+    bool canPrint = ViewBag.CanPrint as bool? ?? true;
+}
+
+<div class="container-fluid p-0">
+    @* Toolbar on top *@
+    @await Html.PartialAsync("_Toolbars", new GCTL.UI.Core.ViewModels.ToobarModel
+    {
+        Title = "Job Bill Entry",
+        SaveBtnId = "saveBillEntryBtn",
+        DeleteBtnId = "deleteBillEntryBtn",
+        ClearBtnId = "btnClear",
+        PrintBtnId = "btnPrint",
+        ShowSave = canSave,
+        EnableSave = canSave,
+        ShowDelete = canDelete,
+        EnableDelete = canDelete,
+        ShowPrint = canPrint,
+        EnablePrint = canPrint
+    })
+
+    <script>
+        window.JobBillEntryPermissions = {
+            canAdd: @(canAdd.ToString().ToLower()),
+            canEdit: @(canEdit.ToString().ToLower()),
+            canDelete: @(canDelete.ToString().ToLower()),
+            canPrint: @(canPrint.ToString().ToLower())
+        };
+    </script>
+
+    @* Card 1: Job Entry List (_CustomGrid with Radio) *@
+    <fieldset class="custom-fieldset card p-2">
+        @* <legend class="float-none w-auto px-2 fw-bold text-secondary small">
+            Job Entry List
+        </legend> *@
+
+        <div id="jobSummary" class="ofr-screen">
+
+            <div class="ofr-filter-bar four">
+                <div>
+                    <label for="customerFilter">Customer</label>
+                    <select class="form-select form-select-sm custom-select-single" id="customerFilter" data-placeholder="All Customers" asp-items="ViewBag.CustomerName as SelectList">
+                        <option value="">All Customers</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="shipmentModeFilter">Shipment Mode</label>
+                    <select class="form-select form-select-sm custom-select-single" id="shipmentModeFilter" data-placeholder="All Shipment Modes" asp-items="ViewBag.ShipmentMode as SelectList">
+                        <option value="">All Shipment Modes</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="dateFrom">From</label>
+                    <input type="text" class="form-control form-control-sm custom-datepicker caiCon" id="dateFrom" placeholder="DD/MM/YYYY">
+                </div>
+                <div>
+                    <label for="dateTo">To</label>
+                    <input type="text" class="form-control form-control-sm custom-datepicker caiCon" id="dateTo" placeholder="DD/MM/YYYY">
+                </div>
+            </div>
+
+            @* Top Grid with _CustomGrid & Radio *@
+            @await Html.PartialAsync("_CustomGrid", new GCTL.UI.Core.ViewModels.GridModel
+            {
+                GridId = "JobSettingsTable",
+                AjaxUrl = "/JobBillEntry/GetJobs",
+                AjaxMethod = "POST",
+                ServerSide = true,
+                UseRadio = true,
+                RadioName = "jobSelect",
+                CheckColumnData = "id",
+                DefaultSortColumn = "jobDate",
+                DefaultSortDirection = "desc",
+                PageLengths = [5,10,25,50,100],
+                DefaultPageLength = 5,
+                CustomGridWrapper = false,
+                CardWrapper = false,
+                Columns = new()
+                {
+                    new() { Data = "jobNo", Header = "Job No.", Width = "15%", Align = "left", IsWrapable = false, IsCopyable = true },
+                    new() { Data = "jobDate", Header = "Job Date", Width = "8%", RenderFn = "formatDate" },
+                    new() { Data = "shipmentMode", Header = "Shipment Mode", Width = "12%" },
+                    new() { Data = "customerName", Header = "Customer", Width = "18%", Align = "left" },
+                    new() { Data = "customerAddress", Header = "Address", Width = "20%", Align = "left", RenderFn = "avFull" },
+                    new() { Data = "docReceivedDate", Header = "Doc Received Date", Width = "8%", RenderFn = "formatDate" },
+                    new() { Data = "invoice", Header = "Invoice No.", Width = "10%", Align = "left" },
+                    new() { Data = "beno", Header = "B/E No.", Width = "9%", Align = "left", IsWrapable = false }
+                }
+            })
+        </div>
+    </fieldset>
+
+    @* Card 2: Bill & Job Details (Exact form placement from your Razor code) *@
+    <fieldset class="custom-fieldset card p-3">
+        <legend class="float-none w-auto px-2 fw-bold text-secondary small">
+            Bill & Job Details
+        </legend>
+
+        <input type="hidden" id="sdId" />
+
+        <div class="jbe-5col-grid">
+            <div class="jbe-ro-box">
+                <label class="form-label">Bill No</label>
+                <input type="hidden" id="billNo" />
+                <div class="jbe-ro-val" data-ro-for="billNo">—</div>
+            </div>
+
+            <div>
+                <label class="form-label">Bill Date</label>
+                <input type="date" class="form-control form-control-sm custom-datepicker caiCon" id="billDate" />
+                <span class="text-danger"></span>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Job No</label>
+                <input type="hidden" id="jobNo" />
+                <div class="jbe-ro-val" data-ro-for="jobNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Job Date</label>
+                <input type="hidden" id="jobDate" />
+                <div class="jbe-ro-val" data-ro-for="jobDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Customer Name</label>
+                <select class="d-none" disabled id="customerId" asp-items="ViewBag.CustomerName as SelectList">
+                    <option value="">Select Customer</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-for="customerId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Customer Address</label>
+                <input type="hidden" id="customerAddress" />
+                <div class="jbe-ro-val" data-ro-for="customerAddress">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Customer Delivery Address</label>
+                <select class="d-none" disabled id="customerDeliveryAddress">
+                    <option value="">Select Customer Delivery Address</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-for="customerDeliveryAddress">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Shipment Mode</label>
+                <select class="d-none" disabled id="shipmentModeId" asp-items="ViewBag.ShipmentMode as SelectList">
+                    <option value="">Select Shipment Mode</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-for="shipmentModeId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Port Name</label>
+                <select class="d-none" disabled id="portId" asp-items="ViewBag.PortName as SelectList">
+                    <option value="">Select Port</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-for="portId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Doc's Received Date</label>
+                <input type="hidden" id="docsReceivedDate" />
+                <div class="jbe-ro-val" data-ro-for="docsReceivedDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">EXP No</label>
+                <input type="hidden" id="lcExpNo" />
+                <div class="jbe-ro-val" data-ro-for="lcExpNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">EXP Date</label>
+                <input type="hidden" id="expDate" />
+                <div class="jbe-ro-val" data-ro-for="expDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">LC NO</label>
+                <input type="hidden" id="lcNo" />
+                <div class="jbe-ro-val" data-ro-for="lcNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">LC Date</label>
+                <input type="hidden" id="lcDate" />
+                <div class="jbe-ro-val" data-ro-for="lcDate" data-ro-type="date">—</div>
+            </div>
+
+            <div>
+                <label class="form-label">LC Value</label>
+                <div class="d-flex gap-2 group-horizontal">
+                    <input type="number" step="any" class="form-control form-control-sm" id="lcValue" />
+                    <select class="form-select form-select-sm custom-select-single" id="lcValCurrencyId" data-placeholder="Select Currency" asp-items="ViewBag.CurrencyForLC as SelectList">
+                        <option value="">Select Currency</option>
+                    </select>
+                </div>
+                <span class="text-danger"></span>
+                <span class="text-danger"></span>
+            </div>
+
+            <div>
+                <label class="form-label">BDT Rate | LC Value (BDT)</label>
+                <div class="d-flex gap-2 group-horizontal">
+                    <input type="number" step="any" class="form-control form-control-sm" id="bdtRate" placeholder="Rate" />
+                    <input type="number" step="any" class="form-control form-control-sm" id="bdtTotal" placeholder="BDT Total" />
+                </div>
+                <span class="text-danger"></span>
+                <span class="text-danger"></span>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Invoice No</label>
+                <input type="hidden" id="invoiceNo" />
+                <div class="jbe-ro-val" data-ro-for="invoiceNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Invoice Date</label>
+                <input type="hidden" id="invoiceDate" />
+                <div class="jbe-ro-val" data-ro-for="invoiceDate" data-ro-type="date">—</div>
+            </div>
+
+            <div>
+                <label class="form-label">Invoice Value</label>
+                <div class="d-flex gap-2 group-horizontal">
+                    <input type="number" step="any" class="form-control form-control-sm" id="invoiceValue" />
+                    <select class="form-select form-select-sm custom-select-single" id="invValCurrencyId" data-placeholder="Select Currency" asp-items="ViewBag.CurrencyForInvoice as SelectList">
+                        <option value="">Select Currency</option>
+                    </select>
+                </div>
+                <span class="text-danger"></span>
+                <span class="text-danger"></span>
+            </div>
+
+            <div>
+                <label class="form-label">Assessable Rate | Value (BDT) <span class="text-danger">*</span></label>
+                <div class="d-flex gap-2 group-horizontal">
+                    <input type="number" step="any" class="form-control form-control-sm" id="invBdtRate" placeholder="Rate" />
+                    <input type="number" step="any" class="form-control form-control-sm" id="invBdtTotal" placeholder="Assessable Value" required />
+                </div>
+                <span class="text-danger"></span>
+                <span class="text-danger"></span>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Number of Transport</label>
+                <input type="hidden" id="noTransport" />
+                <div class="jbe-ro-val" data-ro-for="noTransport">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Demarage Day(s)</label>
+                <input type="hidden" id="demarageDay" />
+                <div class="jbe-ro-val" data-ro-for="demarageDay">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">IP/EP No</label>
+                <input type="hidden" id="ipEpNo" />
+                <div class="jbe-ro-val" data-ro-for="ipEpNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">IP Date</label>
+                <input type="hidden" id="ipDate" />
+                <div class="jbe-ro-val" data-ro-for="ipDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Undertaking No</label>
+                <input type="hidden" id="undertakingNo" />
+                <div class="jbe-ro-val" data-ro-for="undertakingNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Arrival Date</label>
+                <input type="hidden" id="arrivalDate" />
+                <div class="jbe-ro-val" data-ro-for="arrivalDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">B/L No</label>
+                <input type="hidden" id="blNo" />
+                <div class="jbe-ro-val" data-ro-for="blNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">B/L Date</label>
+                <input type="hidden" id="blDate" />
+                <div class="jbe-ro-val" data-ro-for="blDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">B/E No</label>
+                <input type="hidden" id="beNo" />
+                <div class="jbe-ro-val" data-ro-for="beNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">B/E Date</label>
+                <input type="hidden" id="beDate" />
+                <div class="jbe-ro-val" data-ro-for="beDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">EFR No</label>
+                <input type="hidden" id="efrNo" />
+                <div class="jbe-ro-val" data-ro-for="efrNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">EFR Date</label>
+                <input type="hidden" id="efrDate" />
+                <div class="jbe-ro-val" data-ro-for="efrDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">ROT No</label>
+                <input type="hidden" id="rotNo" />
+                <div class="jbe-ro-val" data-ro-for="rotNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Importer Name</label>
+                <select class="d-none" disabled id="importerId" asp-items="ViewBag.ImporterName as SelectList">
+                    <option value="">Select Importer</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-for="importerId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">HAWB</label>
+                <input type="hidden" id="hawb" />
+                <div class="jbe-ro-val" data-ro-for="hawb">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Container No</label>
+                <input type="hidden" id="containerNo" />
+                <div class="jbe-ro-val" data-ro-for="containerNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Material Description</label>
+                <input type="hidden" id="materialDescription" />
+                <div class="jbe-ro-val" data-ro-for="materialDescription">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Quantity & Unit (PKG)</label>
+                <input type="hidden" id="quantity" />
+                <select class="d-none" disabled id="quantityUnitId" asp-items="ViewBag.QuantityUnit as SelectList">
+                    <option value="">Select Unit</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-pair="quantity,quantityUnitId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Weight & Unit (KG)</label>
+                <input type="hidden" id="weight" />
+                <select class="d-none" disabled id="weightUnitId" asp-items="ViewBag.WeightUnit as SelectList">
+                    <option value="">Select Unit</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-pair="weight,weightUnitId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Packing Quantity</label>
+                <input type="hidden" id="packQty" />
+                <select class="d-none" disabled id="packQtyUnitId" asp-items="ViewBag.QuantityUnit as SelectList">
+                    <option value="">Select Unit</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-pair="packQty,packQtyUnitId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">FWDR (Shipping Agent)</label>
+                <input type="hidden" id="forwarderId" />
+                <div class="jbe-ro-val" data-ro-for="forwarderId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Vessel/Rott No</label>
+                <input type="hidden" id="vesselRottNo" />
+                <div class="jbe-ro-val" data-ro-for="vesselRottNo">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">ETA Delivery Date</label>
+                <input asp-for="ETADeliveryDate" type="hidden" id="etaDeliveryDate" />
+                <div class="jbe-ro-val" data-ro-for="etaDeliveryDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Actual Delivery Date</label>
+                <input asp-for="ActualDeliveryDate" type="hidden" id="actualDeliveryDate" />
+                <div class="jbe-ro-val" data-ro-for="actualDeliveryDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Unstuffing Date</label>
+                <input asp-for="UnstuffingDate" type="hidden" id="unstuffingDate" />
+                <div class="jbe-ro-val" data-ro-for="unstuffingDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Place of Loading</label>
+                <select asp-for="PlaceOfLoadingID" class="d-none" disabled id="placeOfLoadingId" asp-items="ViewBag.PlaceOfLoading as SelectList">
+                    <option value="">Select Place</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-for="placeOfLoadingId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">ETD Date</label>
+                <input asp-for="ETDDate" type="hidden" id="etdDate" />
+                <div class="jbe-ro-val" data-ro-for="etdDate" data-ro-type="date">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Shed / Yard</label>
+                <select asp-for="ShedYardID" class="d-none" disabled id="shedYardId" asp-items="ViewBag.ShedYard as SelectList">
+                    <option value="">Select Shed/Yard</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-for="shedYardId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Freight Charge</label>
+                <select asp-for="FreightChargeID" class="d-none" disabled id="freightChargeId" asp-items="ViewBag.FreightCharge as SelectList">
+                    <option value="">Select Freight Charge</option>
+                </select>
+                <div class="jbe-ro-val" data-ro-for="freightChargeId">—</div>
+            </div>
+
+            <div class="jbe-ro-box">
+                <label class="form-label">Console No</label>
+                <input type="hidden" id="consoleNo" />
+                <div class="jbe-ro-val" data-ro-for="consoleNo">—</div>
+            </div>
+
+            <div>
+                <label class="form-label">Destination</label>
+                <select class="form-select form-select-sm custom-select-single" id="destinationId" data-placeholder="Select Destination" asp-items="ViewBag.PortName as SelectList">
+                    <option value="">Select Destination</option>
+                </select>
+                <span class="text-danger"></span>
+            </div>
+
+            <div>
+                <label class="form-label">Remarks</label>
+                <textarea class="form-control form-control-sm" rows="1" id="remarks"></textarea>
+                <span class="text-danger"></span>
+            </div>
+        </div>
+
+        @* Card 3: Agency Commission *@
+        <fieldset class="custom-fieldset card p-3">
+            <legend class="float-none w-auto px-2 fw-bold text-secondary small">
+                Agency Commission
+            </legend>
+            <div class="row g-2">
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label">Minimum Ag Comm (tk)</label>
+                    <input type="number" class="form-control form-control-sm" id="agComm" placeholder="0.00" />
+                    <span class="text-danger"></span>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label">On Invoice Value (%)</label>
+                    <input class="form-control form-control-sm" id="onInvVal" />
+                    <span class="text-danger"></span>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label">Amount</label>
+                    <input class="form-control form-control-sm" id="amount" />
+                    <span class="text-danger"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        @* Quick Add Head & Cost *@
+        <div class="row g-2 align-items-end mb-2">
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label">Head</label>
+                <select class="form-select form-select-sm custom-select-single" id="headId" data-placeholder="Select Head" asp-items="ViewBag.Head as SelectList">
+                    <option value="">Select Head</option>
+                </select>
+                <span class="text-danger"></span>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label">Cost</label>
+                <input class="form-control form-control-sm" id="cost" placeholder="0.00" type="number" />
+                <span class="text-danger"></span>
+            </div>
+
+            <div class="col-lg-4 col-md-3">
+                <button class="btn btn-sm btn-primary" id="btnAddCost">
+                    <i class="bi bi-plus-square-fill me-1"></i> Add
+                </button>
+            </div>
+        </div>
+
+        <fieldset class="custom-fieldset border rounded chc-compact-fieldset bg-white">
+            <legend class="float-none w-auto px-2 fw-bold text-secondary small">
+                Custom Handling Charge
+            </legend>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle table-common custom-grid-table table-sm table-hover mb-0" id="chargeTable">
+                    <thead class="text-center">
+                        <tr class="small">
+                            <th class="fw-bold text-center" style="width: 6%;">SN.</th>
+                            <th class="fw-bold text-center" style="width: 8%;">Is Rec.</th>
+                            <th class="fw-bold text-start ps-2" style="width: 30%;">CHC Head</th>
+                            <th class="fw-bold text-start ps-2" style="width: 30%;">Description</th>
+                            <th class="fw-bold text-end pe-2" style="width: 14%;">Bill Amount<br/> Rate</th>
+                            <th class="fw-bold text-center" style="width: 6%;">Is Include <br />With Bill</th>
+                            <th class="fw-bold text-center" style="width: 6%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small fw-bold text-black" id="chargeTableBody" style="font-size: 13px;">
+                        <!-- Rows populated via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+
+        <fieldset class="custom-fieldset border rounded chc-compact-fieldset bg-white">
+            <legend class="float-none w-auto px-2 fw-bold text-secondary small">
+                Expenses in Details
+            </legend>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle table-common custom-grid-table table-sm table-hover mb-0" id="expenceDetailTable">
+                    <thead class="text-center">
+                        <tr class="small">
+                            <th class="fw-bold text-center" style="width: 6%;">SN.</th>
+                            <th class="fw-bold text-start ps-2" style="width: 26%;">Expense Head</th>
+                            <th class="fw-bold text-center" style="width: 10%;">Is Rece.</th>
+                            <th class="fw-bold text-center" style="width: 18%;">Service Type</th>
+                            <th class="fw-bold text-end pe-2" style="width: 14%;">Confirm Amount</th>
+                            <th class="fw-bold text-end pe-2" style="width: 14%;">Bill Amount</th>
+                            <th class="fw-bold text-center" style="width: 12%;">Is Include <br />With Bill</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small fw-bold text-black" id="expenceDetailTableBody" style="font-size: 13px;">
+                        <!-- Rows populated via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+
+        <div class="row g-3">
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label">Special Discount (Bill Deduct)</label>
+                <input class="form-control" id="disc" placeholder="0.00" />
+                <span class="text-danger"></span>
+            </div>
+            <div class="col-lg-4 col-md-6"></div>
+            <div class="col-lg-8 col-md-6 text-end pt-3">
+                <span class="fw-bold me-3">Creation Date: <span id="creationDate">2026-01-29</span></span>
+                <span class="fw-bold">Last Update: <span id="lastUpdateDate">2026-01-29</span></span>
+            </div>
+        </div>
+    </fieldset>
+
+
+
+    @* Card 4: Sales journal, exactly as it will be posted *@
+    <div class="ofr-screen mb-3" id="billPreview"></div>
+
+    @* Card 6: Bill History with JV view and Voucher Report *@
+    <fieldset class="custom-fieldset card p-2 mb-3 ofr-screen">
+        <div class="ofr-grid-head">
+            <h2 class="ofr-title">Bill history and sales vouchers</h2>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="billPrintSelected" disabled>Voucher Report</button>
+        </div>
+
+        @await Html.PartialAsync("_CustomGrid", new GCTL.UI.Core.ViewModels.GridModel
+        {
+            GridId = "BillHistoryTable",
+            AjaxUrl = "/JobBillEntry/GetBillHistory",
+            AjaxMethod = "POST",
+            ServerSide = true,
+            ShowCheckbox = true,
+            CheckAllId = "checkAllBills",
+            CheckColumnData = "billNo",
+            DefaultSortColumn = "tc",
+            DefaultSortDirection = "desc",
+            PageLengths = [5, 10, 25, 50, 100],
+            DefaultPageLength = 10,
+            CustomGridWrapper = false,
+            CardWrapper = false,
+            EmptyStateText = "No bill found.",
+            Columns = new()
+            {
+                new() { Data = "billNo", SortField = "tc", Header = "Bill No.", Width = "13%", Align = "left", IsEditLink = true, EditSelectorClass = "bill-detail-link" },
+                new() { Data = "billDate", Header = "Bill Date", Width = "7%", RenderFn = "avDate" },
+                new() { Data = "jobNo", Header = "Job No.", Width = "13%", Align = "left", RenderFn = "avId" },
+                new() { Data = "shipmentMode", Header = "Shipment Mode", Width = "8%", RenderFn = "avText" },
+                new() { Data = "customer", Header = "Customer", Width = "13%", Align = "left", RenderFn = "billCustomer" },
+                new() { Data = "deliveryDate", Header = "Delivery Date", Width = "7%", RenderFn = "avDate", Sortable = false },
+                new() { Data = "hawb", Header = "HAWB", Width = "8%", Align = "left", RenderFn = "avText", Sortable = false },
+                new() { Data = "beNo", Header = "BE No", Width = "7%", Align = "left", RenderFn = "avText" },
+                new() { Data = "netAmount", Header = "Bill Amount", Width = "9%", Align = "right", RenderFn = "billAmount" },
+                new() { Data = "voucherNo", Header = "Voucher", Width = "15%", Align = "left", RenderFn = "avVoucher", Sortable = false }
+            }
+        })
+    </fieldset>
+
+    @* Standard Bottom Navigation *@
+    @await Html.PartialAsync("_bottomNavigation")
+    @await Html.PartialAsync("_OfrVoucherModal")
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/gridFit.js" asp-append-version="true"></script>
+    <script src="~/js/pages/voucherView.js" asp-append-version="true"></script>
+    <script src="~/js/pages/BillEntry/billEntry.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            function formatRoDate(val) {
+                if (!val) return '';
+                var s = String(val).trim();
+                if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+                    var p = s.substring(0, 10).split('-');
+                    return p[2] + '/' + p[1] + '/' + p[0];
+                }
+                return s;
+            }
+
+            function getFieldDisplayText(id, isDate) {
+                var el = document.getElementById(id);
+                if (!el) return '';
+                if (el.tagName === 'SELECT') {
+                    var val = $(el).val();
+                    if (!val) return '';
+                    var txt = $(el).find('option:selected').text();
+                    return txt ? txt.trim() : val;
+                }
+                var v = $(el).val();
+                if (v === null || v === undefined) return '';
+                v = String(v).trim();
+                return isDate ? formatRoDate(v) : v;
+            }
+
+            function syncReadonlyLabels() {
+                $('[data-ro-for]').each(function () {
+                    var id = $(this).attr('data-ro-for');
+                    var isDate = $(this).attr('data-ro-type') === 'date';
+                    var txt = getFieldDisplayText(id, isDate);
+                    $(this).text(txt || '—');
+                });
+                $('[data-ro-pair]').each(function () {
+                    var parts = ($(this).attr('data-ro-pair') || '').split(',');
+                    var v1 = getFieldDisplayText(parts[0], false);
+                    var v2 = parts[1] ? getFieldDisplayText(parts[1], false) : '';
+                    var combined = [v1, v2].filter(Boolean).join(' ');
+                    $(this).text(combined || '—');
+                });
+            }
+
+            var origVal = $.fn.val;
+            $.fn.val = function () {
+                var res = origVal.apply(this, arguments);
+                if (arguments.length > 0) {
+                    setTimeout(syncReadonlyLabels, 0);
+                }
+                return res;
+            };
+
+            window.jbeSyncReadonlyLabels = syncReadonlyLabels;
+
+            $(document).on('change', '.jbe-5col-grid input, .jbe-5col-grid select', syncReadonlyLabels);
+            $(document).ready(function () {
+                syncReadonlyLabels();
+            });
+        })();
+    </script>
+}

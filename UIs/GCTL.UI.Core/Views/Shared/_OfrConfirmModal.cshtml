@@ -1,0 +1,16 @@
+@* Asks before an approval and its voucher are deleted. Used by OFRApproval and OFRAdjustApproval. *@
+<div class="modal fade" id="ofrConfirm" tabindex="-1" aria-labelledby="ofrConfirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h2 class="modal-title fs-6 fw-bold" id="ofrConfirmTitle">Delete approval</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="ofrConfirmText"></div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Keep</button>
+                <button type="button" class="btn btn-sm btn-danger" id="ofrConfirmYes">Delete approval</button>
+            </div>
+        </div>
+    </div>
+</div>

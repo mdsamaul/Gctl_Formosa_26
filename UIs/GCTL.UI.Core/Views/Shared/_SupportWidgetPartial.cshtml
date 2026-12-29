@@ -1,0 +1,113 @@
+<!-- Quick Support / Bug Report Modal -->
+<div class="modal fade" id="supportQuickModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+            <div class="modal-header bg-primary text-white py-2 px-3 d-flex justify-content-between align-items-center" style="border-radius:16px 16px 0 0;">
+                <h6 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0">
+                    <i class="bi bi-headset"></i> Report an Issue / Contact Developer
+                </h6>
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    <a asp-controller="Support" asp-action="Index" class="btn btn-sm btn-light py-0 px-2 fw-semibold">My Tickets</a>
+                    <button type="button" class="btn-close btn-close-white m-0" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <form id="supportQuickForm">
+                <div class="modal-body p-3">
+                    <div class="row g-2">
+                        <div class="col-12 col-md-7">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Subject <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="supportTitle" maxlength="200" required placeholder="Short summary of the problem" />
+                        </div>
+                        <div class="col-6 col-md-5">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Record Ref <small class="text-muted">(optional)</small></label>
+                            <input type="text" class="form-control form-control-sm" id="supportRecordRef" maxlength="120" placeholder="Voucher / Invoice / Job / Emp No." />
+                        </div>
+                        <div class="col-6 col-md-6">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Category</label>
+                            <select class="form-select form-select-sm" id="supportCategory">
+                                <option value="Bug" selected>Bug / Error</option>
+                                <option value="Data Fix">Data Correction</option>
+                                <option value="Enhancement">Feature Request</option>
+                                <option value="Question">Question / Help</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-6">
+                            <label class="form-label form-label-sm fw-semibold mb-1">How urgent is this?</label>
+                            <select class="form-select form-select-sm" id="supportUrgency">
+                                <option value="Urgent">I can't work</option>
+                                <option value="Normal" selected>I can work around it</option>
+                                <option value="Low">Small issue</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label form-label-sm fw-semibold mb-1">Description <span class="text-danger">*</span></label>
+                            <textarea class="form-control form-control-sm" id="supportDescription" rows="3" required placeholder="What happened? What were you trying to do?"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label form-label-sm fw-semibold mb-0">Screenshots / Files <small class="text-muted">(Paste with Ctrl+V, drag & drop, or upload)</small></label>
+                                <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" id="supportCaptureBtn">
+                                    <i class="bi bi-camera me-1"></i>Capture Screen
+                                </button>
+                            </div>
+                            <div class="support-dropzone" id="supportDropzone">
+                                <i class="bi bi-cloud-arrow-up fs-4 text-primary"></i>
+                                <div class="small text-muted">Click to choose files, drag them here, or press <strong>Ctrl+V</strong> to paste a screenshot (max 10 MB each)</div>
+                                <input type="file" id="supportFileInput" multiple class="d-none" accept=".png,.jpg,.jpeg,.webp,.pdf,.xlsx,.xls,.docx,.doc,.txt" />
+                            </div>
+                            <div id="supportFileList" class="d-flex flex-column gap-2 mt-2"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="bg-light border rounded px-2 py-1 small text-muted">
+                                <i class="bi bi-info-circle me-1"></i>Auto-attached context: <strong id="supportCtxPage"></strong> — <span id="supportCtxUrl" class="text-break"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2 px-3 bg-light" style="border-radius:0 0 16px 16px;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4" id="supportSubmitBtn">
+                        <i class="bi bi-send-fill me-1"></i>Send to Developer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Canvas Screenshot Marking & Solid Black Redaction Modal -->
+<div class="modal fade" id="supportRedactModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:14px;">
+            <div class="modal-header bg-dark text-white py-2 px-3">
+                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-bounding-box me-2"></i>Mark Issue / Blackout Sensitive Figures</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="supportRedactTool" id="toolBox" value="box" checked />
+                        <label class="btn btn-outline-danger" for="toolBox"><i class="bi bi-square me-1"></i>Red Highlight Box</label>
+                        <input type="radio" class="btn-check" name="supportRedactTool" id="toolBlackout" value="blackout" />
+                        <label class="btn btn-outline-dark" for="toolBlackout"><i class="bi bi-square-fill me-1"></i>Solid Blackout</label>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <small class="text-muted">Only the flattened edited image is uploaded (original is never sent).</small>
+                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="supportRedactClearBtn">Reset</button>
+                    </div>
+                </div>
+                <div class="support-canvas-wrap">
+                    <canvas id="supportRedactCanvas"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer py-2 px-3">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success btn-sm px-3" id="supportRedactSaveBtn">
+                    <i class="bi bi-check2 me-1"></i>Use Marked Image
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+@* Filters of the top grid. Used by OFRApproval and OFRAdjustApproval. *@
+<div class="ofr-filter-bar">
+    <div>
+        <label for="ofrFrom">From</label>
+        <input type="text" id="ofrFrom" class="form-control form-control-sm" placeholder="DD/MM/YYYY" autocomplete="off" />
+    </div>
+    <div>
+        <label for="ofrTo">To</label>
+        <input type="text" id="ofrTo" class="form-control form-control-sm" placeholder="DD/MM/YYYY" autocomplete="off" />
+    </div>
+    <div>
+        <label for="ofrRange">Quick Range</label>
+        <select id="ofrRange" class="form-select form-select-sm">
+            <option value="all" selected>All dates</option>
+            <option value="today">Today</option>
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="month">This month</option>
+            <option value="3m">Last 3 months</option>
+            <option value="year">This year</option>
+        </select>
+    </div>
+    <div>
+        <label for="ofrBranch">Branch</label>
+        <select id="ofrBranch" class="form-select form-select-sm custom-select-single" data-placeholder="All Branches"><option value="">All Branches</option></select>
+    </div>
+    <div>
+        <label for="ofrMode">Shipment Mode</label>
+        <select id="ofrMode" class="form-select form-select-sm custom-select-multi" multiple="multiple" data-placeholder="All Modes"></select>
+    </div>
+    <div>
+        <label for="ofrPort">Port</label>
+        <select id="ofrPort" class="form-select form-select-sm custom-select-multi" multiple="multiple" data-placeholder="All Ports"></select>
+    </div>
+    <div>
+        <label for="ofrCustomer">Customer</label>
+        <select id="ofrCustomer" class="form-select form-select-sm custom-select-multi" multiple="multiple" data-placeholder="All Customers"></select>
+    </div>
+    <div>
+        <label for="ofrStatus">Job Status</label>
+        <select id="ofrStatus" class="form-select form-select-sm custom-select-multi" multiple="multiple" data-placeholder="All Status">
+            <option value="Pending">Pending</option>
+            <option value="In Transit">In Transit</option>
+            <option value="Customs Clearance">Customs Clearance</option>
+            <option value="Delivered">Delivered</option>
+        </select>
+    </div>
+</div>

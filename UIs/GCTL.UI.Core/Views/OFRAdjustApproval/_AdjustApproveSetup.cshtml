@@ -1,0 +1,45 @@
+<div class="ofr-grid-head"><h2 class="ofr-title">Actual expenses</h2><span id="ofrJobState"></span></div>
+<div class="ofr-empty" id="ofrEmpty">Select a job above to confirm its actual expenses, or click an OFR No. below to edit.</div>
+
+<div id="ofrJobBody" hidden>
+    <div class="ofr-meta" id="ofrMeta"></div>
+
+    <div class="ofr-bulk">
+        <div>
+            <label for="ofrBulkSource">Settle differences through</label>
+            <select id="ofrBulkSource" class="form-select form-select-sm"><option>Employee</option><option>Bank</option><option>Cash</option></select>
+        </div>
+        <div class="grow">
+            <label for="ofrBulkAccount">Account</label>
+            <select id="ofrBulkAccount" class="form-select form-select-sm"></select>
+        </div>
+        <div><button type="button" class="btn btn-sm btn-outline-primary" id="ofrBulkApply">Apply to lines with a difference</button></div>
+        <div class="push date">
+            <label for="ofrVoucherDate">Approve Date</label>
+            <input type="text" id="ofrVoucherDate" class="form-control form-control-sm" placeholder="DD/MM/YYYY" autocomplete="off" />
+        </div>
+    </div>
+
+    <table class="ofr-lines" id="ofrLines">
+        <thead>
+            <tr>
+                    <th style="width:3%" class="text-center">SN</th>
+                    <th style="width:21%" class="">Expense Head</th>
+                    <th style="width:4%" class="text-center" title="Receivable from customer">Rec.</th>
+                    <th style="width:9%" class="ofr-num">Req. Amount</th>
+                    <th style="width:9%" class="ofr-num">Approved</th>
+                    <th style="width:9%" class="ofr-num">Adjust</th>
+                    <th style="width:10%" class="ofr-num">Confirm Amount</th>
+                    <th style="width:8%" class="ofr-num">Difference</th>
+                    <th style="width:9%" class="">Settled Through</th>
+                    <th style="width:18%" class="">Account</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+            <tr><td colspan="3" class="head-cell">Grand Total</td><td class="ofr-num s-req" data-label="Req. Amount"></td><td class="ofr-num s-approved" data-label="Approved"></td><td class="ofr-num s-adjust" data-label="Adjust"></td><td class="ofr-num s-amount" data-label="Confirm Amount"></td><td class="ofr-num s-diff" data-label="Difference"></td><td class="void"></td><td class="void"></td></tr>
+        </tfoot>
+    </table>
+
+    <div id="ofrPreview" aria-live="polite"></div>
+</div>

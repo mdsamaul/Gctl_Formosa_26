@@ -1,0 +1,337 @@
+/* ================= Topbar Support Button ================= */
+.btn-support-trigger {
+    position: relative;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 16px;
+    width: 34px;
+    height: 31px;
+    padding: 0;
+    border-radius: 7px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-support-trigger:hover,
+.btn-support-trigger:focus-visible {
+    background-color: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #5eead4;
+    transform: translateY(-1px);
+}
+
+.support-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #14b8a6, #0f766e);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+    box-shadow: 0 0 0 2px #1b539a, 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ================= Quick Report Dropzone & Previews ================= */
+.support-dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.support-dropzone.is-dragover {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.support-file-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 12px;
+}
+
+.support-file-chip img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+/* ================= Canvas Redaction Modal ================= */
+.support-canvas-wrap {
+    max-height: 62vh;
+    overflow: auto;
+    background: #0f172a;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+}
+
+#supportRedactCanvas {
+    max-width: 100%;
+    height: auto;
+    cursor: crosshair;
+    background: #ffffff;
+    border-radius: 4px;
+}
+
+/* ================= Support Center Split Pane ================= */
+.support-shell {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 14px;
+    min-height: 70vh;
+}
+
+@media (max-width: 991.98px) {
+    .support-shell {
+        grid-template-columns: 1fr;
+    }
+}
+
+.support-list-card,
+.support-chat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.support-ticket-list {
+    overflow-y: auto;
+    max-height: 60vh;
+}
+
+.support-ticket-row {
+    padding: 11px 13px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.support-ticket-row:hover {
+    background: #f8fafc;
+}
+
+.support-ticket-row.active {
+    background: #eff6ff;
+    border-left: 3px solid #2563eb;
+}
+
+.support-messages-area {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 46vh;
+    padding: 14px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.support-msg-bubble {
+    max-width: 78%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    word-break: break-word;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    align-self: flex-start;
+}
+
+.support-msg-bubble.is-mine {
+    align-self: flex-end;
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.support-msg-bubble.is-mine .support-msg-meta {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.support-msg-bubble.is-internal {
+    align-self: flex-end;
+    background: #fef9c3;
+    border-color: #facc15;
+    color: #713f12;
+}
+
+.support-msg-bubble.is-system {
+    align-self: center;
+    max-width: 92%;
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #334155;
+    font-size: 11.5px;
+    text-align: center;
+}
+
+.support-msg-meta {
+    font-size: 10.5px;
+    color: #64748b;
+    margin-bottom: 3px;
+}
+
+.support-att-img {
+    max-width: 240px;
+    max-height: 160px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    margin-top: 6px;
+    display: block;
+}
+
+.support-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.support-kpi-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+/* ================= Consistent Support Modal Styles (Both Layouts) ================= */
+#supportQuickModal,
+#supportRedactModal {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+#supportQuickModal .modal-header,
+#supportRedactModal .modal-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+}
+
+#supportQuickModal .modal-header .btn-close,
+#supportRedactModal .modal-header .btn-close {
+    margin: 0 !important;
+}
+
+/* Override dashboard.css global `.row { display: grid; gap: 14px; margin-bottom: 14px; }` */
+#supportQuickModal .row,
+#supportRedactModal .row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+#supportQuickModal .row.g-2,
+#supportRedactModal .row.g-2 {
+    --bs-gutter-x: 0.5rem;
+    --bs-gutter-y: 0.5rem;
+    margin-top: calc(-1 * var(--bs-gutter-y)) !important;
+    margin-right: calc(-0.5 * var(--bs-gutter-x)) !important;
+    margin-left: calc(-0.5 * var(--bs-gutter-x)) !important;
+}
+
+#supportQuickModal label,
+#supportQuickModal .form-label,
+#supportRedactModal label,
+#supportRedactModal .form-label {
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    margin-bottom: 4px !important;
+    font-family: inherit !important;
+}
+
+#supportQuickModal .form-control,
+#supportQuickModal .form-select,
+#supportQuickModal .form-control-sm,
+#supportQuickModal .form-select-sm,
+#supportRedactModal .form-control,
+#supportRedactModal .form-select {
+    font-size: 13px !important;
+    font-family: inherit !important;
+    line-height: 1.45;
+}
+
+#supportQuickModal .form-control:focus,
+#supportQuickModal .form-select:focus,
+#supportRedactModal .form-control:focus,
+#supportRedactModal .form-select:focus {
+    border-color: #86b7fe !important;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2) !important;
+}
+
+#supportQuickModal .form-control::placeholder,
+#supportQuickModal input::placeholder,
+#supportQuickModal textarea::placeholder {
+    color: #94a3b8 !important;
+    font-style: normal !important;
+    font-family: inherit !important;
+    font-size: 12.5px !important;
+    opacity: 1 !important;
+}
+
+#supportQuickModal .form-control::-webkit-input-placeholder,
+#supportQuickModal input::-webkit-input-placeholder,
+#supportQuickModal textarea::-webkit-input-placeholder {
+    color: #94a3b8 !important;
+    font-style: normal !important;
+    font-family: inherit !important;
+    font-size: 12.5px !important;
+    opacity: 1 !important;
+}
+
+#supportQuickModal .form-control::-moz-placeholder,
+#supportQuickModal input::-moz-placeholder,
+#supportQuickModal textarea::-moz-placeholder {
+    color: #94a3b8 !important;
+    font-style: normal !important;
+    font-family: inherit !important;
+    font-size: 12.5px !important;
+    opacity: 1 !important;
+}
+
+#supportQuickModal .form-control:-ms-input-placeholder,
+#supportQuickModal input:-ms-input-placeholder,
+#supportQuickModal textarea:-ms-input-placeholder {
+    color: #94a3b8 !important;
+    font-style: normal !important;
+    font-family: inherit !important;
+    font-size: 12.5px !important;
+    opacity: 1 !important;
+}
+
+#supportQuickModal .modal-body label.mb-0 {
+    margin-bottom: 0 !important;
+}
+
+#supportRedactModal .btn-group .btn {
+    margin-bottom: 0 !important;
+    font-size: 12.5px !important;
+}

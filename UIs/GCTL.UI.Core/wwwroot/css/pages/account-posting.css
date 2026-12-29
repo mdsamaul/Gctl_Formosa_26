@@ -1,0 +1,31 @@
+/* Bill Entry and Payment Receive Entry, on top of ofr-approval.css.
+   Less important columns hide on smaller laptops; from 900px down every row is a card. */
+.ofr-screen a.custom-grid-link { cursor: pointer; }
+.ofr-screen .two { display: block; line-height: 1.25; }
+.ofr-screen .two small { display: block; color: #64748b; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Job Bill Entry Report */
+#jobBillEntryReportTable th, #jobBillEntryReportTable td { padding-left: 4px !important; padding-right: 4px !important; }
+
+@media (max-width: 1400px) {
+    #BillHistoryTable > thead th:nth-child(7), #BillHistoryTable > tbody td:nth-child(7):not([colspan]),
+    #JobSettingsTable > thead th:nth-child(6), #JobSettingsTable > tbody td:nth-child(6):not([colspan]),
+    #jobBillEntryReportTable > thead th:nth-child(4), #jobBillEntryReportTable > tbody td:nth-child(4):not([colspan]), #jobBillEntryReportTable > thead th:nth-child(6), #jobBillEntryReportTable > tbody td:nth-child(6):not([colspan]), #jobBillEntryReportTable > thead th:nth-child(7), #jobBillEntryReportTable > tbody td:nth-child(7):not([colspan]) { display: none; }
+}
+@media (max-width: 1100px) {
+    #JobSettingsTable > thead th:nth-child(7), #JobSettingsTable > tbody td:nth-child(7):not([colspan]), #JobSettingsTable > thead th:nth-child(9), #JobSettingsTable > tbody td:nth-child(9):not([colspan]),
+    #BillHistoryTable > thead th:nth-child(5), #BillHistoryTable > tbody td:nth-child(5):not([colspan]), #BillHistoryTable > thead th:nth-child(8), #BillHistoryTable > tbody td:nth-child(8):not([colspan]), #BillHistoryTable > thead th:nth-child(9), #BillHistoryTable > tbody td:nth-child(9):not([colspan]),
+    #CustomerList-grid > thead th:nth-child(3), #CustomerList-grid > tbody td:nth-child(3):not([colspan]), #CustomerList-grid > thead th:nth-child(6), #CustomerList-grid > tbody td:nth-child(6):not([colspan]), #CustomerList-grid > thead th:nth-child(7), #CustomerList-grid > tbody td:nth-child(7):not([colspan]),
+    #PaymentReceivedHistory-grid > thead th:nth-child(5), #PaymentReceivedHistory-grid > tbody td:nth-child(5):not([colspan]), #PaymentReceivedHistory-grid > thead th:nth-child(7), #PaymentReceivedHistory-grid > tbody td:nth-child(7):not([colspan]), #PaymentReceivedHistory-grid > thead th:nth-child(10), #PaymentReceivedHistory-grid > tbody td:nth-child(10):not([colspan]), #PaymentReceivedHistory-grid > thead th:nth-child(11), #PaymentReceivedHistory-grid > tbody td:nth-child(11):not([colspan]),
+    #jobBillEntryReportTable > thead th:nth-child(5), #jobBillEntryReportTable > tbody td:nth-child(5):not([colspan]) { display: none; }
+    #jobBillEntryReportTable { font-size: 11.5px; }
+}
+/* phones: serial number, receivable flag and service type are not needed to enter a bill */
+@media (max-width: 600px) {
+    #chargeTable, #expenceDetailTable { table-layout: fixed; }
+    #chargeTable th:nth-child(1), #chargeTable td:nth-child(1), #chargeTable th:nth-child(2), #chargeTable td:nth-child(2),
+    #expenceDetailTable th:nth-child(1), #expenceDetailTable td:nth-child(1), #expenceDetailTable th:nth-child(3), #expenceDetailTable td:nth-child(3), #expenceDetailTable th:nth-child(4), #expenceDetailTable td:nth-child(4) { display: none; }
+    #chargeTable th, #expenceDetailTable th { width: auto !important; white-space: normal !important; overflow-wrap: anywhere; }
+    #DueInvoices-grid { table-layout: fixed; }
+    #DueInvoices-grid td { overflow-wrap: anywhere; white-space: normal !important; }
+}
