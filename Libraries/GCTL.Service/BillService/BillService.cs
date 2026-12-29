@@ -173,10 +173,38 @@ namespace GCTL.Service.BillService
                 .OrderByDescending(b => b.Tc)
                 .FirstOrDefaultAsync();
 
+            decimal agComm;
+            decimal onInvVal;
+            if (existingBill != null)
+            {
+                agComm = existingBill.MinimumAgencyCommission ?? 0m;
+                onInvVal = existingBill.OnInvoiceValue ?? 0m;
+            }
+            else
+            {
+                var trimmedCustomerId = (job.CustomerId ?? string.Empty).Trim();
+                var approvalRate = !string.IsNullOrEmpty(trimmedCustomerId)
+                    ? await _cwcRepository.All().AsNoTracking()
+                        .Where(c => c.CustomerId == job.CustomerId || c.CustomerId == trimmedCustomerId)
+                        .OrderByDescending(c => c.Tc)
+                        .FirstOrDefaultAsync()
+                    : null;
+
+                agComm = approvalRate?.MinimumAgencyCommission ?? 0m;
+                onInvVal = approvalRate?.OnInvoiceValue ?? 0m;
+            }
+
+            var invBdtTotal = existingBill?.AssessableValue
+                ?? job.AssessableValue
+                ?? ((existingBill?.InvoiceValue ?? job.InvoiceValue ?? 0m) * (existingBill?.AssessableRate ?? job.AssessableRate ?? 0m));
+
+            var onInvAmount = Math.Round((invBdtTotal * onInvVal) / 100m, 0, MidpointRounding.AwayFromZero);
+            var agencyCommissionAmount = Math.Max(agComm, onInvAmount);
+
             return new BillEntryJobVM
             {
-                AgComm = existingBill?.MinimumAgencyCommission ?? job.MinimumAgencyCom,
-                Amount = existingBill?.BillAmount,
+                AgComm = agComm,
+                Amount = agencyCommissionAmount,
                 BdtRate = job.Bdtrate,
                 BdtTotal = (existingBill?.Lcvalue ?? job.Lcvalue ?? 0m) * (job.Bdtrate ?? 0m),
                 BeDate = job.Bedate.HasValue ? job.Bedate.Value.ToString("yyyy-MM-dd") : string.Empty,
@@ -218,7 +246,7 @@ namespace GCTL.Service.BillService
                 LcValCurrencyId = !string.IsNullOrEmpty(existingBill?.LcurrencyId) ? existingBill.LcurrencyId : (job.CurrencyId ?? string.Empty),
                 LcValue = existingBill?.Lcvalue ?? job.Lcvalue,
                 MaterialDescription = job.MaterialDescription ?? string.Empty,
-                OnInvVal = job.CommOnInvoiceValue,
+                OnInvVal = onInvVal,
                 PortId = job.PortId,
                 Quantity = job.Quntity1,
                 QuantityUnitId = job.Unit1,
@@ -231,7 +259,7 @@ namespace GCTL.Service.BillService
                 WeightUnitId = job.Unit2,
 
                 InvBdtRate = existingBill?.AssessableRate ?? job.AssessableRate,
-                InvBdtTotal = existingBill?.AssessableValue ?? job.AssessableValue ?? ((existingBill?.InvoiceValue ?? job.InvoiceValue ?? 0m) * (existingBill?.AssessableRate ?? job.AssessableRate ?? 0m)),
+                InvBdtTotal = invBdtTotal,
                 NoTransport = null,
                 DemarageDay = null,
                 UndertakingNo = job.UndertakingNo,
@@ -710,6 +738,11 @@ namespace GCTL.Service.BillService
                     .FirstOrDefaultAsync(d => d.JobNo == bill.JobNo);
             }
 
+            var billAgComm = bill.MinimumAgencyCommission ?? 0m;
+            var billOnInvVal = bill.OnInvoiceValue ?? 0m;
+            var billInvBdtTotal = bill.AssessableValue ?? doc?.AssessableValue ?? ((bill.InvoiceValue ?? doc?.InvoiceValue ?? 0m) * (bill.AssessableRate ?? doc?.AssessableRate ?? 0m));
+            var billAgencyAmount = Math.Max(billAgComm, Math.Round((billInvBdtTotal * billOnInvVal) / 100m, 0, MidpointRounding.AwayFromZero));
+
             return new BillEntryJobVM
             {
                 Id = (int)(doc?.Tc ?? bill.Tc),
@@ -760,15 +793,15 @@ namespace GCTL.Service.BillService
                 Remarks = bill.Remarks ?? (doc?.Remarks ?? string.Empty),
                 ConsoleNo = doc?.ConsoleNo ?? string.Empty,
                 DestinationId = bill.Destination ?? string.Empty,
-                AgComm = bill.MinimumAgencyCommission ?? doc?.MinimumAgencyCom,
-                OnInvVal = bill.OnInvoiceValue ?? doc?.CommOnInvoiceValue,
-                Amount = bill.BillAmount,
+                AgComm = billAgComm,
+                OnInvVal = billOnInvVal,
+                Amount = billAgencyAmount,
                 SpecialDiscount = bill.SpecialDiscount,
                 CreatedAt = bill.Ldate ?? doc?.Ldate,
                 UpdatedAt = bill.ModifyDate ?? doc?.ModifyDate,
 
                 InvBdtRate = bill.AssessableRate ?? doc?.AssessableRate,
-                InvBdtTotal = bill.AssessableValue ?? doc?.AssessableValue ?? ((bill.InvoiceValue ?? doc?.InvoiceValue ?? 0m) * (bill.AssessableRate ?? doc?.AssessableRate ?? 0m)),
+                InvBdtTotal = billInvBdtTotal,
                 NoTransport = bill.NumberOfTransport,
                 DemarageDay = bill.NumberOfDemerageDay,
                 UndertakingNo = bill.UndertakingNo ?? doc?.UndertakingNo,
@@ -807,6 +840,25 @@ namespace GCTL.Service.BillService
 
         private Task<OfrPostResultVM> PostAsync(string action, SaveBillRequestDto request, UserInfoViewModel? userInfo)
         {
+            if (request.AgComm < 0 || request.OnInvVal < 0)
+            {
+                return Task.FromResult(new OfrPostResultVM
+                {
+                    Success = false,
+                    Message = "Agency commission values cannot be negative."
+                });
+            }
+
+            var minAgComm = request.AgComm ?? 0m;
+            var onInvPct = request.OnInvVal ?? 0m;
+            var assessableValue = request.AssessableValue ?? 0m;
+            var onInvAmount = Math.Round((assessableValue * onInvPct) / 100m, 0, MidpointRounding.AwayFromZero);
+            var finalAgComm = Math.Max(minAgComm, onInvAmount);
+
+            var chcTotal = (request.ChcItems ?? new()).Sum(x => x.BillAmount ?? 0m);
+            var expTotal = (request.ExpenseItems ?? new()).Sum(x => x.BillAmt ?? 0m);
+            var billAmount = chcTotal + expTotal + finalAgComm;
+
             var bill = new
             {
                 billNo = request.BillNo,
@@ -816,9 +868,9 @@ namespace GCTL.Service.BillService
                 shipmentModeId = request.ShipmentModeId,
                 destinationId = request.DestinationId,
                 remarks = request.Remarks,
-                agComm = request.AgComm,
-                onInvVal = request.OnInvVal,
-                amount = request.Amount,
+                agComm = finalAgComm,
+                onInvVal = onInvPct,
+                amount = billAmount,
                 specialDiscount = request.SpecialDiscount,
                 lcValue = request.LcValue,
                 lcValCurrencyId = request.LcValCurrencyId,
